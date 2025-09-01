@@ -85,7 +85,7 @@ int ft_isspace(char c)
 
 void free_split(char **split)
 {
-	// Arena allocation - no manual freeing needed
+	
 	(void)split;
 }
 
@@ -94,11 +94,11 @@ int main(int argc, char *argv[])
 	int fd;
 	t_parse_data data;
 	t_arena arena;
-	char arena_buffer[1024 * 1024]; // 1MB arena
+	char arena_buffer[1024 * 1024]; 
 	
 	ft_check_args(argc, argv);
 	
-	// Initialize arena
+	
 	if (arena_init(&arena, arena_buffer, sizeof(arena_buffer), 
 				   ARENA_DEFAULT_ALIGNMENT) != ARENA_OK)
 		ft_error("Failed to initialize memory arena");
@@ -108,8 +108,7 @@ int main(int argc, char *argv[])
 		ft_error("Could not open file");
 	
 	init_parse_data(&data);
-	data.arena = &arena; // Set arena pointer
-	
+	data.arena = &arena; 
 	if (!parse_cub_file(argv[1], &data))
 	{
 		cleanup_parse_data(&data);
