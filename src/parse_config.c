@@ -113,7 +113,6 @@ int parse_texture(char **tokens, t_parse_data *data, char *identifier)
 		return (0);
 	}
 
-	// Assign to correct texture and check for duplicates first
 	if (ft_strcmp(identifier, "NO") == 0)
 		tex = &data->no_tex;
 	else if (ft_strcmp(identifier, "SO") == 0)
@@ -129,14 +128,12 @@ int parse_texture(char **tokens, t_parse_data *data, char *identifier)
 		return (0);
 	}
 
-	// Check file extension
 	if (!ft_strstr(tokens[1], ".xpm"))
 	{
 		ft_error("Texture must be .xpm file");
 		return (0);
 	}
 
-	// Check if file exists
 	int fd = open(tokens[1], O_RDONLY);
 	if (fd == -1)
 	{
