@@ -1,40 +1,29 @@
 CC = cc
 RM = rm -rf
 CFLAGS = -Wall -Werror -Wextra -g
-LDFLAGS = -L./libft -lft
+LDFLAGS = -L./libft -lft -lftprintf
 
 NAME = cub3d
 
 # Source files
 SRCDIR = src
 ARENADIR = arena
-SOURCES = $(SRCDIR)/main.c \
-		  $(SRCDIR)/cub3d_utils.c \
-		  $(SRCDIR)/parse_config.c \
-		  $(SRCDIR)/map_parsing.c \
-		  $(SRCDIR)/map_utils.c \
-		  $(SRCDIR)/map_validation_core.c \
-		  $(SRCDIR)/map_borders.c \
-		  $(SRCDIR)/utils_extra.c \
-		  $(SRCDIR)/utils/check_error.c \
-		  $(ARENADIR)/arena_init.c \
-		  $(ARENADIR)/arena_mem.c \
-		  $(ARENADIR)/arena_state.c
+SOURCES = $(SRCDIR)/main.c
 
 OBJECTS = $(SOURCES:.c=.o)
 
-# Libraries
 LIBFT_DIR = libft
 LIBFT = $(LIBFT_DIR)/libft.a
 
 # Libraries
 LIBFT_DIR = libft
 LIBFT = $(LIBFT_DIR)/libft.a
+LIBFTPRINTF = $(LIBFT_DIR)/libftprintf.a
 
 # Build rules
 all: $(NAME)
 
-$(NAME): $(LIBFT) $(OBJECTS)
+$(NAME): $(LIBFT) $(LIBFTPRINTF) $(OBJECTS)
 	$(CC) $(OBJECTS) $(LDFLAGS) -o $(NAME)
 
 %.o: %.c
