@@ -3,6 +3,17 @@
 #include <stdlib.h>
 #include <unistd.h>
 
+
+void check_map_walls(s_parser_data *data);
+void check_map_enclosure(s_parser_data *data, int row);
+void parse_rgb_values(char **p, int *r, int *g, int *b);
+void set_color_data(s_parser_data *data, char type, int r, int g, int b);
+void store_map_line(char *line, s_parser_data *data, int *map_count);
+int check_no_texture(char *p, s_parser_data *data);
+int check_so_texture(char *p, s_parser_data *data);
+int check_we_texture(char *p, s_parser_data *data);
+int check_ea_texture(char *p, s_parser_data *data);
+
 void ft_error(char *msg)
 {
     if (msg)
@@ -33,11 +44,14 @@ void init_data(s_parser_data *data)
     ft_memset(data, 0, sizeof(s_parser_data));
     data->flor = malloc(sizeof(s_color));
     data->ceiling = malloc(sizeof(s_color));
-    if (!data->flor || !data->ceiling)
+    data->player = malloc(sizeof(t_player));
+    if (!data->flor || !data->ceiling || !data->player)
         ft_error("Memory allocation failed");
 
     data->flor->r = -1;
     data->ceiling->r = -1;
+    data->map = NULL;
+    data->map_height = 0;
 }
 
 char *skip_ws(char *line)
@@ -46,11 +60,16 @@ char *skip_ws(char *line)
         line++;
     return (line);
 }
-
 void check_path_xpm(char *path)
 {
     int len = ft_strlen(path);
     int fd;
+
+    if (len > 0 && path[len - 1] == '\n')
+    {
+        path[len - 1] = '\0';
+        len--;
+    }
 
     if (len < 4 || ft_strncmp(path + len - 4, ".xpm", 4) != 0)
         ft_error("Texture must be .xpm");
@@ -60,10 +79,8 @@ void check_path_xpm(char *path)
     close(fd);
 }
 
-int path_texter(char *line, s_parser_data *data)
+int check_no_texture(char *p, s_parser_data *data)
 {
-    char *p = skip_ws(line);
-
     if (ft_strncmp(p, "NO ", 3) == 0)
     {
         p += 3;
@@ -73,6 +90,11 @@ int path_texter(char *line, s_parser_data *data)
         data->no_tex.path = ft_strdup(p);
         return (1);
     }
+    return (0);
+}
+
+int check_so_texture(char *p, s_parser_data *data)
+{
     if (ft_strncmp(p, "SO ", 3) == 0)
     {
         p += 3;
@@ -82,6 +104,11 @@ int path_texter(char *line, s_parser_data *data)
         data->so_tex.path = ft_strdup(p);
         return (1);
     }
+    return (0);
+}
+
+int check_we_texture(char *p, s_parser_data *data)
+{
     if (ft_strncmp(p, "WE ", 3) == 0)
     {
         p += 3;
@@ -91,6 +118,11 @@ int path_texter(char *line, s_parser_data *data)
         data->we_tex.path = ft_strdup(p);
         return (1);
     }
+    return (0);
+}
+
+int check_ea_texture(char *p, s_parser_data *data)
+{
     if (ft_strncmp(p, "EA ", 3) == 0)
     {
         p += 3;
@@ -103,28 +135,34 @@ int path_texter(char *line, s_parser_data *data)
     return (0);
 }
 
-int path_color(char *line, s_parser_data *data)
+int path_texter(char *line, s_parser_data *data)
 {
     char *p = skip_ws(line);
-    int r, g, b;
 
-    if (*p != 'F' && *p != 'C')
-        return (0);
-    char type = *p;
-    p += 1;
-    p = skip_ws(p);
+    if (check_no_texture(p, data))
+        return (1);
+    if (check_so_texture(p, data))
+        return (1);
+    if (check_we_texture(p, data))
+        return (1);
+    if (check_ea_texture(p, data))
+        return (1);
+    return (0);
+}
 
-    r = ft_atoi(p);
-    while (*p && *p != ',') p++;
-    if (*p == ',') p++;
-    g = ft_atoi(p);
-    while (*p && *p != ',') p++;
-    if (*p == ',') p++;
-    b = ft_atoi(p);
+void parse_rgb_values(char **p, int *r, int *g, int *b)
+{
+    *r = ft_atoi(*p);
+    while (**p && **p != ',') (*p)++;
+    if (**p == ',') (*p)++;
+    *g = ft_atoi(*p);
+    while (**p && **p != ',') (*p)++;
+    if (**p == ',') (*p)++;
+    *b = ft_atoi(*p);
+}
 
-    if (r < 0 || r > 255 || g < 0 || g > 255 || b < 0 || b > 255)
-        ft_error("RGB must be 0-255");
-
+void set_color_data(s_parser_data *data, char type, int r, int g, int b)
+{
     if (type == 'F')
     {
         if (data->flor->r != -1) ft_error("Duplicate floor color");
@@ -137,6 +175,22 @@ int path_color(char *line, s_parser_data *data)
         data->ceiling->r = r; data->ceiling->g = g; data->ceiling->b = b;
         data->ceiling->rgb = (r << 16) | (g << 8) | b;
     }
+}
+
+int path_color(char *line, s_parser_data *data)
+{
+    char *p = skip_ws(line);
+    int r, g, b;
+
+    if (*p != 'F' && *p != 'C')
+        return (0);
+    char type = *p;
+    p += 1;
+    p = skip_ws(p);
+    parse_rgb_values(&p, &r, &g, &b);
+    if (r < 0 || r > 255 || g < 0 || g > 255 || b < 0 || b > 255)
+        ft_error("RGB must be 0-255");
+    set_color_data(data, type, r, g, b);
     return (1);
 }
 
@@ -155,22 +209,7 @@ int is_map_line(char *line)
 }
 
 
-char **realloc_map(char **old, int count, char *newline)
-{
-    char **newmap = malloc(sizeof(char*) * (count + 2));
-    int i = 0;
-    while (i < count)
-    {
-        newmap[i] = old[i];
-        i++;
-    }
-    newmap[i++] = ft_strdup(newline);
-    newmap[i] = NULL;
-    free(old);
-    return newmap;
-}
-
-void parse_map(char *filename, s_parser_data *data)
+void parse_map(char *filename, s_parser_data *data, int *fd_ref)
 {
     int fd = open(filename, O_RDONLY);
     char *line;
@@ -189,39 +228,165 @@ void parse_map(char *filename, s_parser_data *data)
             {
                 free(line);
                 continue;  
-			}
+            }
             else if (is_map_line(line))
             {
-                in_map = 1;
-                data->map = realloc_map(data->map, data->map_height, line);
-                data->map_height++;
+                free(line);
+                *fd_ref = fd;
+                return; 
             }
             else
                 ft_error("Unknown identifier");
         }
-        else
-        {
-            if (!is_map_line(line))
-                ft_error("Invalid line inside map");
-            data->map = realloc_map(data->map, data->map_height, line);
-            data->map++;
-        }
         free(line);
     }
     close(fd);
+}
 
+void validate_map(s_parser_data *data)
+{
+    int player_count = 0;
+    int i, j;
+    
+    if (!data->map || data->map_height == 0)
+        ft_error("No map found");
+    
+    for (i = 0; i < data->map_height; i++)
+    {
+        for (j = 0; data->map[i][j]; j++)
+        {
+            if (data->map[i][j] == 'N' || data->map[i][j] == 'S' ||
+                data->map[i][j] == 'E' || data->map[i][j] == 'W')
+            {
+                player_count++;
+                data->player->x = j;
+                data->player->y = i;
+            }
+        }
+    }
+    
+    if (player_count != 1)
+        ft_error("Map must have exactly one player");
+    
+    check_map_walls(data);
+}
+
+void check_map_walls(s_parser_data *data)
+{
+    int i, j;
+    
+    j = 0;
+    while (data->map[0][j])
+    {
+        if (data->map[0][j] != '1' && data->map[0][j] != ' ')
+            ft_error("Map must be surrounded by walls");
+        j++;
+    }
+    
+    j = 0;
+    while (data->map[data->map_height - 1][j])
+    {
+        if (data->map[data->map_height - 1][j] != '1' && data->map[data->map_height - 1][j] != ' ')
+            ft_error("Map must be surrounded by walls");
+        j++;
+    }
+    
+    i = 0;
+    while (i < data->map_height)
+    {
+        int len = ft_strlen(data->map[i]);
+        if (len == 0)
+            ft_error("Empty line in map");
+        
+        if (data->map[i][0] != '1' && data->map[i][0] != ' ')
+            ft_error("Map must be surrounded by walls");
+        
+        if (data->map[i][len - 1] != '1' && data->map[i][len - 1] != ' ')
+            ft_error("Map must be surrounded by walls");
+        
+        check_map_enclosure(data, i);
+        i++;
+    }
+}
+
+void check_map_enclosure(s_parser_data *data, int row)
+{
+    int j = 0;
+    
+    while (data->map[row][j])
+    {
+        if (data->map[row][j] == '0' || data->map[row][j] == 'N' || 
+            data->map[row][j] == 'S' || data->map[row][j] == 'E' || 
+            data->map[row][j] == 'W')
+        {
+            if (row == 0 || !data->map[row - 1][j] || 
+                (data->map[row - 1][j] != '1' && data->map[row - 1][j] != '0' &&
+                 data->map[row - 1][j] != 'N' && data->map[row - 1][j] != 'S' &&
+                 data->map[row - 1][j] != 'E' && data->map[row - 1][j] != 'W'))
+                ft_error("Map not properly enclosed");
+            
+            if (row == data->map_height - 1 || !data->map[row + 1][j] ||
+                (data->map[row + 1][j] != '1' && data->map[row + 1][j] != '0' &&
+                 data->map[row + 1][j] != 'N' && data->map[row + 1][j] != 'S' &&
+                 data->map[row + 1][j] != 'E' && data->map[row + 1][j] != 'W'))
+                ft_error("Map not properly enclosed");
+        }
+        j++;
+    }
+}
+
+void store_map_line(char *line, s_parser_data *data, int *map_count)
+{
+    int len = ft_strlen(line);
+    if (len > 0 && line[len - 1] == '\n')
+        line[len - 1] = '\0';
+    
+    data->map = realloc(data->map, sizeof(char*) * (*map_count + 1));
+    if (!data->map)
+        ft_error("Memory allocation failed");
+    data->map[*map_count] = ft_strdup(line);
+    (*map_count)++;
+}
+
+void read_map_lines(int fd, s_parser_data *data)
+{
+    char *line;
+    int map_count = 0;
+    int map_started = 0;
+
+    while ((line = get_next_line(fd)))
+    {
+        if (is_map_line(line))
+        {
+            map_started = 1;
+            ft_printf("%s", line);
+            store_map_line(line, data, &map_count);
+        }
+        else if (*line == '\n')
+        {
+            if (map_started)
+                ft_error("Empty lines in map are not allowed");
+        }
+        else
+            ft_error("Invalid character in map");
+        free(line);
+    }
+    close(fd);
+    data->map_height = map_count;
+    validate_map(data);
 }
 
 int main(int argc, char *argv[])
 {
     s_parser_data data;
+    int fd;
 
     check_args(argc, argv);
     init_data(&data);
-    parse_map(argv[1], &data);
-	ft_printf("done\n");
-    // todo: validate_config(data) -> check textures and colors all set
-    // todo: validate_map(data->map)
+    parse_map(argv[1], &data, &fd);
+    read_map_lines(fd, &data);
+    ft_printf("Map validation passed!\n");
+    ft_printf("done\n");
 
     return (0);
 }
