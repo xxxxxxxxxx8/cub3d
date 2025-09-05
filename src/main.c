@@ -352,20 +352,20 @@ void read_map_lines(int fd, s_parser_data *data)
 {
     char *line;
     int map_count = 0;
-    int map_started = 0;
 
     while ((line = get_next_line(fd)))
     {
         if (is_map_line(line))
         {
-            map_started = 1;
             ft_printf("%s", line);
             store_map_line(line, data, &map_count);
         }
         else if (*line == '\n')
         {
-            if (map_started)
-                ft_error("Empty lines in map are not allowed");
+            if (map_count > 0)
+            {
+                store_map_line("", data, &map_count);
+            }
         }
         else
             ft_error("Invalid character in map");
