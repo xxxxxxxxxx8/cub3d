@@ -20,79 +20,90 @@ void check_xpm(char *line)
 
 int is_map(char *line)
 {
-    char *p;
-    p = ws_sk(line);
-    if (*p == '\0') return 0;
-    while (*p && *p != '\n')
-    {
-        if (*p != '0' && *p != '1' && *p != 'N' && *p != 'S'
-            && *p != 'E' && *p != 'W' && *p != ' ')
-            return 0;
-        p++;
-    }
-    return 1;
+	char *p;
+
+	p = ws_sk(line);
+	if (*p == '\0')
+		return (0);
+	while (*p && *p != '\n')
+	{
+		if (*p != '0' && *p != '1' && *p != 'N' && *p != 'S'
+			&& *p != 'E' && *p != 'W' && *p != ' ')
+			return (0);
+		p++;
+	}
+	return (1);
+}
+
+void rp_config(char *line, s_parser_data *data, int *map_started, int *count)
+{
+	if (texter(line, data) || color(line, data))
+		return;
+	else if (is_map(line))
+	{
+		*map_started = 1; 
+		cpy_map(line, data, count);
+	}
+	else
+		ft_error("Invalid line in file");
+}
+
+void rp_check_config(char *line , s_parser_data *data, int *started_map, int *count)
+{
+	if(texter(line,data) || color(line, data))
+		return;
+	else if(is_map(line))
+	{
+		*started_map = 1 ;
+		cpy_map(line,data,count);
+	}
+	else
+		ft_error("Invalid chracter in map");
+}
+
+void rp_check_map(char *line ,s_parser_data *data, int *count)
+{
+	if(is_map(line))
+		cpy_map(line,data,count);
+	else
+		ft_error("Invalid map");
+}
+
+void rp_line(char *line , s_parser_data *data , int *started_map , int *count)
+{
+	if(*line == '\n')
+	{	
+		if(*started_map && *count > 0)
+			ft_error("Invalid newline in map");
+		return;
+	}
+	if(!*started_map)
+		rp_check_config(line,data,started_map,count);
+	else
+		rp_check_map(line,data,count);
 }
 
 void rp_get_config(char *file, s_parser_data *data)
 {
-    int fd = open(file, O_RDONLY);
-    char *line;
-    int map_started = 0;
-    int count = 0;
-    
-    if(fd < 0)
-        ft_error("Cannot open file");
-        
-    while((line = get_next_line(fd)))
-    {
-        if(*line == '\n')
-        {
-            if(map_started && count > 0)
-            {
-                cpy_map("", data, &count);
-            }
-            free(line);
-            continue;
-        }
-        
-        if(!map_started)
-        {
-            if(texter(line, data) || color(line, data))
-            {
-                free(line);
-                continue;
-            }
-            else if(is_map(line))
-            {
-                map_started = 1;
-                cpy_map(line, data, &count);
-                free(line);
-                continue;
-            }
-            else
-            {
-                ft_error("Invalid line in file");
-            }
-        }
-        else
-        {
-            if(is_map(line))
-            {
-                cpy_map(line, data, &count);
-            }
-            else
-            {
-                ft_error("Invalid character in map");
-            }
-        }
-        free(line);
-    }
-    
-    close(fd);
-    data->map_height = count;
-    
-    if(count == 0)
-        ft_error("No map found in file");
+	int fd;
+	char *line;
+	int map_started;
+	int count;
+
+	fd = open(file, O_RDONLY);
+	if (fd < 0)
+		ft_error("Cannot open file");
+	map_started = 0;
+	count = 0;
+	while ((line = get_next_line(fd)))
+	{
+		rp_line(line,data,&map_started,&count);
+		free(line); 
+	}
+	close(fd);
+	data->map_height = count;
+	if (count == 0)
+		ft_error("No map found in file");
 }
 
 void cpy_map(char *line, s_parser_data *data, int *count)

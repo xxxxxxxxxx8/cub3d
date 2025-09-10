@@ -1,5 +1,4 @@
 #include "../headers/cub3.h"
-
 int is_so(char *str , s_parser_data *data)
 {
 	if(ft_strncmp(str,"SO ",3) == 0)
@@ -26,6 +25,7 @@ int is_no(char *str , s_parser_data *data)
 	}
 	return(0);
 }
+
 int is_we(char *str , s_parser_data *data)
 {
 	if(ft_strncmp(str,"WE ",3) == 0)
