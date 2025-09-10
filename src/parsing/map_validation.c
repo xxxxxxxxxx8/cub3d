@@ -19,12 +19,7 @@ void rp_check_wall_2(s_parser_data *data)
     while(i < data->map_height)
     {
         len = ft_strlen(data->map[i]);
-        if(len == 0)
-        {
-            i++;
-            continue;
-        }
-        
+       
         if(data->map[i][0] != ' ' && data->map[i][0] != '1')
             ft_error("Map must be surrounded by walls");
         
@@ -57,89 +52,125 @@ void rp_check_wall_1(s_parser_data *data)
     rp_check_wall_2(data);
 }
 
-void check_map_enclosure(s_parser_data *data)
+
+		
+		
+
+void rp_check_characters(s_parser_data *data)
 {
-    int i, j;
-    
-    for (i = 0; i < data->map_height; i++)
-    {
-        for (j = 0; data->map[i][j]; j++)
-        {
-            if (data->map[i][j] == '0' || data->map[i][j] == 'N' || 
-                data->map[i][j] == 'S' || data->map[i][j] == 'E' || 
-                data->map[i][j] == 'W')
-            {
-                if (i == 0 || i == data->map_height - 1)
-                    ft_error("Map not properly enclosed - walkable space at edge");
-                
-                if (j == 0 || data->map[i][j - 1] == ' ')
-                    ft_error("Map not properly enclosed - walkable space next to void");
-                
-                if (j == (int)ft_strlen(data->map[i]) - 1 || data->map[i][j + 1] == ' ')
-                    ft_error("Map not properly enclosed - walkable space next to void");
-                
-                if (i > 0 && j < (int)ft_strlen(data->map[i - 1]) && data->map[i - 1][j] == ' ')
-                    ft_error("Map not properly enclosed - walkable space next to void");
-                
-                if (i < data->map_height - 1 && j < (int)ft_strlen(data->map[i + 1]) && data->map[i + 1][j] == ' ')
-                    ft_error("Map not properly enclosed - walkable space next to void");
-                
-                if (i > 0 && j >= (int)ft_strlen(data->map[i - 1]))
-                    ft_error("Map not properly enclosed - walkable space next to void");
-                
-                if (i < data->map_height - 1 && j >= (int)ft_strlen(data->map[i + 1]))
-                    ft_error("Map not properly enclosed - walkable space next to void");
-            }
-        }
-    }
+	int i;
+	int j;
+	char c;
+
+	i = 0;
+	while (i < data->map_height)
+	{
+		j = 0;
+		while (data->map[i][j])
+		{
+			c = data->map[i][j];
+			if (c != '0' && c != '1' && c != 'N' && c != 'S' && 
+				c != 'E' && c != 'W' && c != ' ')
+				ft_error("Invalid character in map");
+			j++;
+		}
+		i++;
+	}
 }
 
-void check_valid_characters(s_parser_data *data)
+void set_position(s_parser_data *data, int *pos_player)
 {
-    int i, j;
-    
-    for (i = 0; i < data->map_height; i++)
-    {
-        for (j = 0; data->map[i][j]; j++)
-        {
-            char c = data->map[i][j];
-            if (c != '0' && c != '1' && c != 'N' && c != 'S' && 
-                c != 'E' && c != 'W' && c != ' ')
-                ft_error("Invalid character in map");
-        }
-    }
+	int i;
+	int j;
+
+	i = 0;
+	while (i < data->map_height)
+	{
+		j = 0;
+		while (data->map[i][j])
+		{
+			if (data->map[i][j] == 'N' || data->map[i][j] == 'S' ||
+				data->map[i][j] == 'E' || data->map[i][j] == 'W')
+			{
+				(*pos_player)++;
+				data->player->x = j;
+				data->player->y = i;
+			}
+			j++;
+		}
+		i++;
+	}
 }
 
+
+void rp_vertical_spaces(s_parser_data *data, int i, int j, int len) 
+{
+	if(data->map[i][j] == '0' || data->map[i][j] == 'N' || 
+		data->map[i][j] == 'S' || data->map[i][j] == 'E' || 
+		data->map[i][j] == 'W')
+	{
+		if(j + 1 < len && data->map[i][j + 1] == ' ')
+			ft_error("Map not complete: walkable space adjacent to empty space");
+		if(j > 0 && data->map[i][j - 1] == ' ')
+			ft_error("Map not complete: walkable space adjacent to empty space");
+	}
+}
+
+void rp_horizontal_spaces(s_parser_data *data, int i, int j)
+{
+	int  above;
+	int below;
+	if(data->map[i][j] == '0' || data->map[i][j] == 'N' || 
+		data->map[i][j] == 'S' || data->map[i][j] == 'E' || 
+		data->map[i][j] == 'W')
+	{
+		if(i > 0)
+		{
+			above = ft_strlen(data->map[i - 1]);
+			if(j >= above || data->map[i - 1][j] == ' ')
+				ft_error("Map not complete: walkable space adjacent to empty space");
+		}
+		if(i + 1 < data->map_height)
+		{
+			below = ft_strlen(data->map[i + 1]);
+			if(j >= below || data->map[i + 1][j] == ' ')
+				ft_error("Map not complete: walkable space adjacent to empty space");
+		}
+
+	}
+}
+
+void rp_check_spaces(s_parser_data *data)
+{
+	int i;
+	int j;
+	int len;
+	i = 0;
+	while( i < data->map_height)
+	{
+		j = 0;
+		len = ft_strlen(data->map[i]);
+		while( j < len)
+		{
+			rp_horizontal_spaces(data, i, j);
+			rp_vertical_spaces(data, i, j,len);
+			j++	;
+		}
+		i++;
+	}
+}
 void rp_valid_map(s_parser_data *data)
 {
-    int pos_player = 0;
-    int i, j;
-    char player_dir = '\0';
-    
-    if (!data->map || !data->map_height)
-        ft_error("No map found");
-    
-    check_valid_characters(data);
-    
-    for (i = 0; i < data->map_height; i++)
-    {
-        for (j = 0; data->map[i][j]; j++)
-        {
-            if (data->map[i][j] == 'N' || data->map[i][j] == 'S' ||
-                data->map[i][j] == 'E' || data->map[i][j] == 'W')
-            {
-                pos_player++;
-                data->player->x = j;
-                data->player->y = i;
-                player_dir = data->map[i][j];
-            }
-        }
-    }
-    
-    if (pos_player != 1)
-        ft_error("Map must have exactly one player");
-    
-    check_map_enclosure(data);
-    rp_check_wall_1(data);
-    
+	int pos_player;
+
+	pos_player = 0;
+	if (!data->map || !data->map_height)
+		ft_error("No map found");
+	rp_check_characters(data);
+	set_position(data, &pos_player);
+	if (pos_player != 1)
+		ft_error("Map must have exactly one player");
+	
+	rp_check_spaces(data);
+	rp_check_wall_1(data);
 }
