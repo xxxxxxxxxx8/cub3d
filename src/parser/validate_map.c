@@ -1,6 +1,8 @@
-#include "../headers/cub3.h"
+// TODO: add 42 header
+// TODO: fix norminette
+#include "parser.h"
 
-void check_required_elements(s_parser_data *data)
+void check_required_elements(t_parser_data *data)
 {
     if (!data->no_tex.path) ft_error("Missing NO texture");
     if (!data->so_tex.path) ft_error("Missing SO texture");
@@ -10,7 +12,7 @@ void check_required_elements(s_parser_data *data)
     if (data->ceiling->r == -1) ft_error("Missing ceiling color");
 }
 
-void rp_check_wall_2(s_parser_data *data)
+void rp_check_wall_2(t_parser_data *data)
 {
     int i;
     int len;
@@ -30,7 +32,7 @@ void rp_check_wall_2(s_parser_data *data)
     }
 }
 
-void rp_check_wall_1(s_parser_data *data)
+void rp_check_wall_1(t_parser_data *data)
 {
     int i;
     
@@ -56,7 +58,7 @@ void rp_check_wall_1(s_parser_data *data)
 		
 		
 
-void rp_check_characters(s_parser_data *data)
+void rp_check_characters(t_parser_data *data)
 {
 	int i;
 	int j;
@@ -78,7 +80,7 @@ void rp_check_characters(s_parser_data *data)
 	}
 }
 
-void set_position(s_parser_data *data, int *pos_player)
+void set_position(t_parser_data *data, int *pos_player)
 {
 	int i;
 	int j;
@@ -103,7 +105,7 @@ void set_position(s_parser_data *data, int *pos_player)
 }
 
 
-void rp_vertical_spaces(s_parser_data *data, int i, int j, int len) 
+void rp_vertical_spaces(t_parser_data *data, int i, int j, int len) 
 {
 	if(data->map[i][j] == '0' || data->map[i][j] == 'N' || 
 		data->map[i][j] == 'S' || data->map[i][j] == 'E' || 
@@ -116,7 +118,7 @@ void rp_vertical_spaces(s_parser_data *data, int i, int j, int len)
 	}
 }
 
-void rp_horizontal_spaces(s_parser_data *data, int i, int j)
+void rp_horizontal_spaces(t_parser_data *data, int i, int j)
 {
 	int  above;
 	int below;
@@ -140,7 +142,7 @@ void rp_horizontal_spaces(s_parser_data *data, int i, int j)
 	}
 }
 
-void rp_check_spaces(s_parser_data *data)
+void rp_check_spaces(t_parser_data *data)
 {
 	int i;
 	int j;
@@ -159,7 +161,7 @@ void rp_check_spaces(s_parser_data *data)
 		i++;
 	}
 }
-void rp_valid_map(s_parser_data *data)
+void rp_valid_map(t_parser_data *data)
 {
 	int pos_player;
 

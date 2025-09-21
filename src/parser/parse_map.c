@@ -1,4 +1,6 @@
-#include "../headers/cub3.h"
+// TODO: add 42 header
+// TODO: fix norminette
+#include "parser.h"
 
 void check_xpm(char *line)
 {
@@ -35,7 +37,7 @@ int is_map(char *line)
 	return (1);
 }
 
-void rp_config(char *line, s_parser_data *data, int *map_started, int *count)
+void rp_config(char *line, t_parser_data *data, int *map_started, int *count)
 {
 	if (texter(line, data) || color(line, data))
 		return;
@@ -48,7 +50,7 @@ void rp_config(char *line, s_parser_data *data, int *map_started, int *count)
 		ft_error("Invalid line in file");
 }
 
-void rp_check_config(char *line , s_parser_data *data, int *started_map, int *count)
+void rp_check_config(char *line , t_parser_data *data, int *started_map, int *count)
 {
 	if(texter(line,data) || color(line, data))
 		return;
@@ -61,7 +63,7 @@ void rp_check_config(char *line , s_parser_data *data, int *started_map, int *co
 		ft_error("Invalid chracter in map");
 }
 
-void rp_check_map(char *line ,s_parser_data *data, int *count)
+void rp_check_map(char *line ,t_parser_data *data, int *count)
 {
 	if(is_map(line))
 		cpy_map(line,data,count);
@@ -69,7 +71,7 @@ void rp_check_map(char *line ,s_parser_data *data, int *count)
 		ft_error("Invalid map");
 }
 
-void rp_line(char *line , s_parser_data *data , int *started_map , int *count)
+void rp_line(char *line , t_parser_data *data , int *started_map , int *count)
 {
 	if(*line == '\n')
 	{	
@@ -83,7 +85,7 @@ void rp_line(char *line , s_parser_data *data , int *started_map , int *count)
 		rp_check_map(line,data,count);
 }
 
-void rp_get_config(char *file, s_parser_data *data)
+void rp_get_config(char *file, t_parser_data *data)
 {
 	int fd;
 	char *line;
@@ -106,13 +108,14 @@ void rp_get_config(char *file, s_parser_data *data)
 		ft_error("No map found in file");
 }
 
-void cpy_map(char *line, s_parser_data *data, int *count)
+void cpy_map(char *line, t_parser_data *data, int *count)
 {
     int len;
     len = ft_strlen(line);
     if(len > 0 && line[len - 1] == '\n')
         line[len - 1] = '\0';
-    
+
+	// TODO: use malloc instead of realloc
     data->map = realloc(data->map, sizeof(char *) * (*count + 1));
     if(!data->map)
         ft_error("Memory allocation failed");
