@@ -11,11 +11,13 @@
 /* ************************************************************************** */
 
 #include "player.h"
+#include <assert.h>
 
 int	player_init(t_parser_data *p_data, t_player *player)
 {
-	player->x = p_data->player->x;
-	player->y = p_data->player->y;
+	assert(player != NULL);
+	player->x = p_data->player.x;
+	player->y = p_data->player.y;
 	player->dir_x = 1;
 	player->dir_y = 1;
 	player->move_speed = 1;

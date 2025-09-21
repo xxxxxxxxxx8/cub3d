@@ -31,15 +31,15 @@ int	game_init(t_parser_data *p_data, t_game *game)
 	// 	return (GAME_ERR_PARAM);
 	assert(game != NULL);
 	assert(p_data != NULL);
-	if (arena_create(game->arena, CUB3D_GAME_MAX_ARENA_SIZE, 0) != ARENA_OK)
+	if (arena_create(&game->arena, CUB3D_GAME_MAX_ARENA_SIZE, 0) != ARENA_OK)
 		return (GAME_ERR_ARENA);
-	game->screen = arena_alloc(game->arena, sizeof(t_window));
+	game->screen = arena_alloc(&game->arena, sizeof(t_window));
 	if (window_init(game->screen) != 0)
 		return (GAME_ERR_WINDOW);
-	game->frame = arena_alloc(game->arena, sizeof(t_image));
+	game->frame = arena_alloc(&game->arena, sizeof(t_image));
 	if (image_init(game->screen, game->frame) != 0)
 		return (GAME_ERR_IMAGE);
-	if (map_init(p_data, game->map) != 0)
+	if (map_init(p_data, &game->map) != 0)
 		return (GAME_ERR_MAP);
 	if (player_init(p_data, &game->player) != 0)
 		return (GAME_ERR_PLAYER);

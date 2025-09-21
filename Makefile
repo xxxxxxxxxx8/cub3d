@@ -1,79 +1,118 @@
+# **************************************************************************** #
+#                                                                              #
+#                                                         :::      ::::::::    #
+#    Makefile                                           :+:      :+:    :+:    #
+#                                                     +:+ +:+         +:+      #
+#    By: ybouryal <ybouryal@student.1337.ma>        +#+  +:+       +#+         #
+#                                                 +#+#+#+#+#+   +#+            #
+#    Created: 2025/09/21 12:45:24 by ybouryal          #+#    #+#              #
+#    Updated: 2025/09/21 12:48:22 by ybouryal         ###   ########.fr        #
+#                                                                              #
+# **************************************************************************** #
 
-CC = cc
-CFLAGS = -Wall -Werror -Wextra -g
-RM = rm -rf
+NAME        := cub3d
 
+# Directories
+SRC_DIR     := src
+ARENA_DIR   := src/arena
+GRAPHICS_DIR:= src/graphics
+PARSER_DIR  := src/parser
+BUILD_DIR   := build
+LIBFT_DIR   := libft
+MLX_DIR     := mlx
 
-NAME = cub3d
+# Source files (add/remove as needed)
+SRCS := \
+$(ARENA_DIR)/arena_init.c \
+$(ARENA_DIR)/arena_mem.c \
+$(ARENA_DIR)/arena_state.c \
+$(SRC_DIR)/game.c \
+$(SRC_DIR)/map.c \
+$(SRC_DIR)/player.c \
+$(SRC_DIR)/render.c \
+$(GRAPHICS_DIR)/graphics.c \
+$(GRAPHICS_DIR)/image.c \
+$(GRAPHICS_DIR)/texture.c \
+$(GRAPHICS_DIR)/window.c \
+$(PARSER_DIR)/parse_args.c \
+$(PARSER_DIR)/parse_color.c \
+$(PARSER_DIR)/parse_map.c \
+$(PARSER_DIR)/parser.c \
+$(PARSER_DIR)/parse_texture.c \
+$(PARSER_DIR)/validate_map.c \
+$(SRC_DIR)/main.c \
+$(SRC_DIR)/hooks.c
 
+# Headers
+INCS := \
+-I$(SRC_DIR) \
+-I$(ARENA_DIR) \
+-I$(GRAPHICS_DIR) \
+-I$(PARSER_DIR) \
+-I$(LIBFT_DIR) \
+-I$(MLX_DIR)
 
-SRCDIR = src
-SOURCES = $(SRCDIR)/main.c \
-		  $(SRCDIR)/parsing/parser_args.c \
-		  $(SRCDIR)/parsing/parser.texter.c \
-		  $(SRCDIR)/parsing/parser_color.c \
-		  $(SRCDIR)/parsing/parser_map.c \
-		  $(SRCDIR)/parsing/map_validation.c 
-		
+# Libs
+LIBFT      := $(LIBFT_DIR)/libft.a
+MLX        := $(MLX_DIR)/libmlx.a
 
+# Object files go to build/
+OBJS := $(SRCS:.c=.o)
+OBJ_FILES := $(addprefix $(BUILD_DIR)/, $(notdir $(OBJS)))
 
-OBJECTS = $(SOURCES:.c=.o)
+# Compiler/flags
+CC      := cc
+CFLAGS  := -Wall -Wextra -Werror -g $(INCS)
 
-LIBFT_DIR = libft
-ARENA_DIR = arena
-MLX_DIR = minilibx-linux
+# Frameworks/Extra libs for MLX (Linux/Mac)
+MLX_FLAGS_MAC   := -L$(MLX_DIR) -lmlx -framework OpenGL -framework AppKit
+MLX_FLAGS_LINUX := -L$(MLX_DIR) -lmlx -lXext -lX11 -lm
 
-LIBFT = $(LIBFT_DIR)/libft.a
-LIBFTPRINTF = $(LIBFT_DIR)/libftprintf.a
-MLX = $(MLX_DIR)/libmlx_Linux.a
+# Choose MLX flags automatically (default: Mac)
+MLX_FLAGS := $(MLX_FLAGS_MAC)
 
-INCLUDES = -I$(LIBFT_DIR) -I$(ARENA_DIR) -I$(MLX_DIR)
+# If you want to auto-detect OS, uncomment below:
+UNAME_S := $(shell uname -s)
+ifeq ($(UNAME_S),Linux)
+    MLX_FLAGS := $(MLX_FLAGS_LINUX)
+endif
 
-LDFLAGS = -L$(LIBFT_DIR) -lft -lftprintf -L$(MLX_DIR) -lmlx_Linux -lXext -lX11 -lm
-
-GREEN = \033[0;32m
-RED = \033[0;31m
-NC = \033[0m
+.PHONY: all clean fclean re libft mlx
 
 all: $(NAME)
 
-$(NAME): $(LIBFT) $(LIBFTPRINTF) $(MLX) $(OBJECTS)
-	@echo "$(GREEN)Linking $(NAME)...$(NC)"
-	$(CC) $(OBJECTS) $(LDFLAGS) -o $(NAME)
-	@echo "$(GREEN)$(NAME) compiled successfully!$(NC)"
+$(NAME): $(BUILD_DIR) $(LIBFT) $(MLX) $(OBJ_FILES)
+	$(CC) $(CFLAGS) $(OBJ_FILES) $(LIBFT) $(MLX_FLAGS) -o $(NAME)
 
-%.o: %.c
-	@echo "Compiling $<..."
-	$(CC) $(CFLAGS) $(INCLUDES) -c $< -o $@
+$(BUILD_DIR):
+	mkdir -p $(BUILD_DIR)
+
+$(BUILD_DIR)/%.o: $(ARENA_DIR)/%.c
+	$(CC) $(CFLAGS) -c $< -o $@
+
+$(BUILD_DIR)/%.o: $(GRAPHICS_DIR)/%.c
+	$(CC) $(CFLAGS) -c $< -o $@
+
+$(BUILD_DIR)/%.o: $(PARSER_DIR)/%.c
+	$(CC) $(CFLAGS) -c $< -o $@
+
+$(BUILD_DIR)/%.o: $(SRC_DIR)/%.c
+	$(CC) $(CFLAGS) -c $< -o $@
 
 $(LIBFT):
-	@echo "$(GREEN)Building libft...$(NC)"
-	make -C $(LIBFT_DIR)
-
-$(LIBFTPRINTF): $(LIBFT)
+	$(MAKE) -C $(LIBFT_DIR)
 
 $(MLX):
-	@echo "$(GREEN)Building MLX library...$(NC)"
-	@cd $(MLX_DIR) && ./configure > /dev/null 2>&1 || true
-	@cd $(MLX_DIR) && make -f Makefile.gen libmlx.a > /dev/null 2>&1 || true
-	@cd $(MLX_DIR) && cp libmlx.a libmlx_Linux.a 2>/dev/null || true
-	@if [ ! -f $(MLX) ]; then \
-		echo "$(RED)MLX library build failed, trying alternative...$(NC)"; \
-		cd $(MLX_DIR) && make > /dev/null 2>&1 || true; \
-		cd $(MLX_DIR) && cp libmlx.a libmlx_Linux.a 2>/dev/null || true; \
-	fi
+	$(MAKE) -C $(MLX_DIR)
 
 clean:
-	@echo "$(RED)Cleaning object files...$(NC)"
-	$(RM) $(OBJECTS)
-	make -C $(LIBFT_DIR) clean
+	$(MAKE) -C $(LIBFT_DIR) clean
+	$(MAKE) -C $(MLX_DIR) clean
+	rm -rf $(BUILD_DIR)
 
 fclean: clean
-	@echo "$(RED)Full clean...$(NC)"
-	$(RM) $(NAME)
-	make -C $(LIBFT_DIR) fclean
-	@cd $(MLX_DIR) && rm -f libmlx.a libmlx_Linux.a obj/*.o 2>/dev/null || true
+	$(MAKE) -C $(LIBFT_DIR) fclean
+	$(MAKE) -C $(MLX_DIR) clean
+	rm -f $(NAME)
 
 re: fclean all
-
-.PHONY: all clean fclean re

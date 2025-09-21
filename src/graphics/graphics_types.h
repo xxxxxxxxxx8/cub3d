@@ -13,7 +13,7 @@
 #ifndef GRAPHICS_TYPES
 # define GRAPHICS_TYPES
 
-# include "../../minilibx-linux/mlx.h"
+# include <mlx.h>
 
 typedef struct s_image
 {
@@ -28,7 +28,7 @@ typedef struct s_image
 
 typedef struct s_texture
 {
-	t_image *img;
+	t_image img;
 	int		width;
 	int		height;
 }	t_texture;
