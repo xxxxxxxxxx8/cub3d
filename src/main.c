@@ -19,7 +19,6 @@ int	main(int ac, char **av)
 {
 	t_parser_data	p_data;
 	t_game			game;
-	// TODO: Parsing phase
 	parse(ac, av, &p_data);
 	if (game_init(&p_data, &game) != 0)
 		return (cleanup(&game), 1);

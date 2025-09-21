@@ -21,13 +21,15 @@ void	draw_player(t_image *frame, t_player player)
 	int	j;
 
 	i = player.x;
-	j = player.y;
 	while (i < player.x + 20)
 	{
+		j = player.y;
 		while (j < player.y + 20)
 		{
 			image_draw_pixel(frame, i, j, 0x00FF00);
+			j++;
 		}
+		i++;
 	}
 }
 

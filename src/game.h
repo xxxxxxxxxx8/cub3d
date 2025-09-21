@@ -19,8 +19,8 @@
 # include "arena/arena.h"
 
 # define CUB3D_MAX_TEXTURES 4
-# define CUB3D_WINDOW_HEIGHT 1080
-# define CUB3D_WINDOW_WIDTH 1920
+# define CUB3D_WINDOW_HEIGHT 800
+# define CUB3D_WINDOW_WIDTH 800
 # define CUB3D_WINDOW_TITLE "*cub3d*"
 # define CUB3D_GAME_MAX_ARENA_SIZE (256 * 100)
 

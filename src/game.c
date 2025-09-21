@@ -50,6 +50,7 @@ int	game_init(t_parser_data *p_data, t_game *game)
 		return (GAME_ERR_TEXTURE);
 	if (set_hooks(game) != 0)
 		return (GAME_ERR_HOOKS);
+	window_renderer_run(game->screen, render_frame, game);
 	return (GAME_OK);
 }
 
@@ -58,7 +59,7 @@ int	game_run(t_game *game)
 	// if (!game)
 	// 	return (GAME_ERR_PARAM);
 	assert(game != NULL);
-	window_renderer_run(game->screen, render_frame, game);
+	window_run(game->screen);
 	return (GAME_OK);
 }
 

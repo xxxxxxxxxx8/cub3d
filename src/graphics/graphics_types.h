@@ -13,7 +13,8 @@
 #ifndef GRAPHICS_TYPES
 # define GRAPHICS_TYPES
 
-# include <mlx.h>
+# include "../../mlx/mlx.h"
+# include <X11/keysym.h>
 
 typedef struct s_image
 {
@@ -46,8 +47,8 @@ typedef struct s_window
 
 typedef enum e_key_event
 {
-	KEY_ESCAPE = 53,
-	KEY_Q = 12
+	KEY_ESCAPE = XK_Escape,
+	KEY_Q = XK_q
 }	t_key_event;
 
 typedef struct s_event_handlers

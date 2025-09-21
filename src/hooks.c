@@ -12,8 +12,11 @@
 
 #include "hooks.h"
 
+void	cleanup(t_game *game);
+
 int	on_key_press(int key, void *data)
 {
+	printf("I'm giggled\n");
 	if (key == KEY_ESCAPE || key == KEY_Q)
 		return (on_destroy(data));
 	return (0);
@@ -28,6 +31,8 @@ int	on_key_release(int key, void *data)
 
 int	on_destroy(void *data)
 {
+	// cleanup(data);
+	// exit(0);
 	window_stop(((t_game *)data)->screen);
 	return (0);
 }
