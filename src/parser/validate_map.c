@@ -8,8 +8,8 @@ void check_required_elements(t_parser_data *data)
     if (!data->so_tex.path) ft_error("Missing SO texture");
     if (!data->we_tex.path) ft_error("Missing WE texture");
     if (!data->ea_tex.path) ft_error("Missing EA texture");
-    if (data->flor->r == -1) ft_error("Missing floor color");
-    if (data->ceiling->r == -1) ft_error("Missing ceiling color");
+    if (data->flor.r == -1) ft_error("Missing floor color");
+    if (data->ceiling.r == -1) ft_error("Missing ceiling color");
 }
 
 void rp_check_wall_2(t_parser_data *data)
@@ -95,8 +95,8 @@ void set_position(t_parser_data *data, int *pos_player)
 				data->map[i][j] == 'E' || data->map[i][j] == 'W')
 			{
 				(*pos_player)++;
-				data->player->x = j;
-				data->player->y = i;
+				data->player.x = j;
+				data->player.y = i;
 			}
 			j++;
 		}

@@ -6,21 +6,21 @@ void set_color(t_parser_data *data, char type, int r, int g, int b)
 {
 	if (type == 'F')
 	{
-		if (data->flor->r != -1)
+		if (data->flor.r != -1)
 			ft_error("Duplicate floor color");
-		data->flor->r = r;
-		data->flor->g = g;
-		data->flor->b = b;
-		data->flor->rgb = (r << 16) | (g << 8) | b;
+		data->flor.r = r;
+		data->flor.g = g;
+		data->flor.b = b;
+		data->flor.rgb = (r << 16) | (g << 8) | b;
 	}
 	else if (type == 'C')
 	{
-		if (data->ceiling->r != -1)
+		if (data->ceiling.r != -1)
 			ft_error("Duplicate ceiling color");
-		data->ceiling->r = r;
-		data->ceiling->g = g;
-		data->ceiling->b = b;
-		data->ceiling->rgb = (r << 16) | (g << 8) | b;
+		data->ceiling.r = r;
+		data->ceiling.g = g;
+		data->ceiling.b = b;
+		data->ceiling.rgb = (r << 16) | (g << 8) | b;
 	}
 }
 

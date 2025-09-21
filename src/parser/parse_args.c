@@ -21,9 +21,9 @@ void ft_error(char *msg)
 {
 	// TODO: write errors in stderr using write syscall
 	if (*msg)
-		ft_printf("Error :%s\n", msg);
+		printf("Error :%s\n", msg);
 	else
-		ft_printf("Error\n");
+		printf("Error\n");
 	// TODO: clean before exit
 	// TODO: add a function that frees the parser_data struct
 	exit(1);
@@ -32,15 +32,8 @@ void ft_error(char *msg)
 void rp_init_data(t_parser_data *data)
 {
 	ft_memset(data, 0, sizeof(t_parser_data));
-	// TODO:: fix memory leak
-    data->flor = malloc(sizeof(t_pcolor));
-    data->ceiling = malloc(sizeof(t_pcolor));
-    data->player = malloc(sizeof(t_pplayer));
-    if (!data->flor || !data->ceiling || !data->player)
-        ft_error("Memory allocation failed");
-
-    data->flor->r = -1;
-    data->ceiling->r = -1;
+    data->flor.r = -1;
+    data->ceiling.r = -1;
     data->map = NULL;
     data->map_height = 0;
 } 

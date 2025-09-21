@@ -11,7 +11,6 @@
 # include <stdio.h>
 # include <math.h>
 # include "../arena/arena.h"
-# include "../../minilibx-linux/mlx.h"
 
 # define ARENA_ALLOC_SIZE (64 * 1)
 
@@ -39,17 +38,16 @@ typedef struct s_pcolor
 
 typedef struct s_parser_data
 {
-	t_arena *arena;
 	t_ptexture no_tex;
 	t_ptexture so_tex;
 	t_ptexture we_tex;
 	t_ptexture ea_tex;
-	t_pcolor *flor;
-	t_pcolor *ceiling;
+	t_pcolor flor;
+	t_pcolor ceiling;
 	char **map;
 	int map_height;
 	int map_width;
-	t_pplayer *player;
+	t_pplayer player;
 
 }	t_parser_data;
 
