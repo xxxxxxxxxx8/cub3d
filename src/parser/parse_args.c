@@ -1,4 +1,5 @@
-#include "../headers/cub3.h"
+// TODO: add 42 header
+#include "parser.h"
 
 void rp_check_args(char *argv[], int argc)
 {
@@ -18,19 +19,23 @@ void rp_check_args(char *argv[], int argc)
 
 void ft_error(char *msg)
 {
+	// TODO: write errors in stderr using write syscall
 	if (*msg)
 		ft_printf("Error :%s\n", msg);
 	else
 		ft_printf("Error\n");
+	// TODO: clean before exit
+	// TODO: add a function that frees the parser_data struct
 	exit(1);
 }
 
-void rp_init_data(s_parser_data *data)
+void rp_init_data(t_parser_data *data)
 {
-	ft_memset(data, 0, sizeof(s_parser_data));
-    data->flor = malloc(sizeof(s_color));
-    data->ceiling = malloc(sizeof(s_color));
-    data->player = malloc(sizeof(t_player));
+	ft_memset(data, 0, sizeof(t_parser_data));
+	// TODO:: fix memory leak
+    data->flor = malloc(sizeof(t_pcolor));
+    data->ceiling = malloc(sizeof(t_pcolor));
+    data->player = malloc(sizeof(t_pplayer));
     if (!data->flor || !data->ceiling || !data->player)
         ft_error("Memory allocation failed");
 

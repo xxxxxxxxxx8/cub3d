@@ -1,5 +1,7 @@
-#include "../headers/cub3.h"
-int is_so(char *str , s_parser_data *data)
+// TODO: add 42 header
+// TODO: fix normintte
+#include "parser.h"
+int is_so(char *str , t_parser_data *data)
 {
 	if(ft_strncmp(str,"SO ",3) == 0)
 	{
@@ -12,7 +14,7 @@ int is_so(char *str , s_parser_data *data)
 	}
 	return(0);
 }
-int is_no(char *str , s_parser_data *data)
+int is_no(char *str , t_parser_data *data)
 {
 	if(ft_strncmp(str,"NO ",3) == 0)
 	{
@@ -26,7 +28,7 @@ int is_no(char *str , s_parser_data *data)
 	return(0);
 }
 
-int is_we(char *str , s_parser_data *data)
+int is_we(char *str , t_parser_data *data)
 {
 	if(ft_strncmp(str,"WE ",3) == 0)
 	{
@@ -39,7 +41,7 @@ int is_we(char *str , s_parser_data *data)
 	}
 	return(0);
 }
-int is_ea(char *str , s_parser_data *data)
+int is_ea(char *str , t_parser_data *data)
 {
 	if(ft_strncmp(str,"EA ",3) == 0)
 	{
@@ -52,7 +54,7 @@ int is_ea(char *str , s_parser_data *data)
 	}
 	return(0);
 }
-int texter(char *line , s_parser_data *data)
+int texter(char *line , t_parser_data *data)
 {
 	char *p = ws_sk(line);
 	if(is_no(p,data))

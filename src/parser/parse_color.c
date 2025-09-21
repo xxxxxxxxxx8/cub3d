@@ -1,6 +1,8 @@
-#include "../headers/cub3.h"
+// TODO: add 42 header
+// TODO: fix norminette
+#include "parser.h"
 
-void set_color(s_parser_data *data, char type, int r, int g, int b)
+void set_color(t_parser_data *data, char type, int r, int g, int b)
 {
 	if (type == 'F')
 	{
@@ -90,7 +92,7 @@ void get_rgb(char *p, int *r, int *g, int *b)
 	validate_rgb_end(&p);
 }
 
-int color(char *line, s_parser_data *data)
+int color(char *line, t_parser_data *data)
 {
 	char *str;
 	int r;

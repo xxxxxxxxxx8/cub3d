@@ -1,16 +1,45 @@
-#include "headers/cub3.h"
+/* ************************************************************************** */
+/*                                                                            */
+/*                                                        :::      ::::::::   */
+/*   main.c                                             :+:      :+:    :+:   */
+/*                                                    +:+ +:+         +:+     */
+/*   By: ybouryal <ybouryal@student.1337.ma>        +#+  +:+       +#+        */
+/*                                                +#+#+#+#+#+   +#+           */
+/*   Created: 2025/08/17 22:04:09 by ybouryal          #+#    #+#             */
+/*   Updated: 2025/09/21 11:29:33 by ybouryal         ###   ########.fr       */
+/*                                                                            */
+/* ************************************************************************** */
 
-int main( int argc, char *argv[])
+#include "cub3d.h"
+
+void	cleanup(t_game *game);
+
+int	main(int ac, char **av)
 {
-	s_parser_data data;
+	t_parser_data	p_data;
+	t_game			game;
+	parse(ac, av, &p_data);
+	if (game_init(&p_data, &game) != 0)
+		return (cleanup(&game), 1);
+	game_run(&game);
+	cleanup(&game);
+	return (0);
+}
 
-	rp_check_args(argv,argc);
-	rp_init_data(&data);
-	rp_get_config(argv[1],&data);
-	check_required_elements(&data);
-	rp_valid_map(&data);
-	
-	// init_game(&data);
-	
-	return 0;
+void	cleanup(t_game *game)
+{
+	int	i;
+
+	if (!game)
+		return ;
+	image_destroy(game->screen, game->frame);
+	i = 0;
+	while (i < 4)
+	{
+		texture_destroy(game->screen, &game->texs[i]);
+		i++;
+	}
+	window_destroy(game->screen);
+	graphics_destroy(game->screen->display);
+	arena_destroy(game->arena);
 }
