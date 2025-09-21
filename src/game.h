@@ -38,10 +38,10 @@ enum {
 
 typedef struct s_game
 {
-	t_arena		*arena;
+	t_arena		arena;
 	t_window	*screen;
 	t_image		*frame;
-	t_map		*map;
+	t_map		map;
 	t_player	player;
 	t_texture	texs[CUB3D_MAX_TEXTURES];
 	int			*key_states;
