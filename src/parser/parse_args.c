@@ -1,7 +1,17 @@
-// TODO: add 42 header
-#include "parser.h"
+/* ************************************************************************** */
+/*                                                                            */
+/*                                                        :::      ::::::::   */
+/*   parse_args.c                                       :+:      :+:    :+:   */
+/*                                                    +:+ +:+         +:+     */
+/*   By: 0xC1ph3rX <marvin@42.fr>                   +#+  +:+       +#+        */
+/*                                                +#+#+#+#+#+   +#+           */
+/*   Created: 2025/12/08 15:44:46 by 0xC1ph3rX         #+#    #+#             */
+/*   Updated: 2025/12/08 15:45:05 by 0xC1ph3rX        ###   ########.fr       */
+/*                                                                            */
+/* ************************************************************************** */
 
-void rp_check_args(char *argv[], int argc)
+#include "parser.h"
+void check_args(char *argv[], int argc)
 {
 	int fd;
 	int len;
@@ -19,27 +29,32 @@ void rp_check_args(char *argv[], int argc)
 
 void ft_error(char *msg)
 {
-	// TODO: write errors in stderr using write syscall
-	if (*msg)
-		printf("Error :%s\n", msg);
+	if (msg && *msg)
+	{
+		write(1,"Error\n",6);
+		write(1,msg,ft_strlen(msg));
+		write(1,"\n",1);
+	}
 	else
-		printf("Error\n");
-	// TODO: clean before exit
-	// TODO: add a function that frees the parser_data struct
-	exit(1);
+		write(1,"Error\n",6);
+	exit(1); 
 }
 
-void rp_init_data(t_parser_data *data)
+void init_data(t_parser_data *data)
 {
 	ft_memset(data, 0, sizeof(t_parser_data));
     data->flor.r = -1;
     data->ceiling.r = -1;
     data->map = NULL;
     data->map_height = 0;
-} 
+	data->map_width = 0;
+	if (arena_create(&data->arena, 1024 * 1024, ARENA_DEFAULT_ALIGNMENT) != ARENA_OK)
+		ft_error("Arena initialization failed");
+	data->map_lines = NULL;
+}
+
 char *ws_sk(char *str)
 {
-	while (*str && (*str == ' ' || *str == '\n'))
+	while (*str && (*str == ' ' || *str == '\n' || *str == '\t' ))
 		str++;
-	return (str);
-}
+	return (str); }
