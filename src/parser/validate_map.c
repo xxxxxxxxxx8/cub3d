@@ -1,68 +1,65 @@
-// TODO: add 42 header
-// TODO: fix norminette
+/* ************************************************************************** */
+/*                                                                            */
+/*                                                        :::      ::::::::   */
+/*   validate_map.c                                     :+:      :+:    :+:   */
+/*                                                    +:+ +:+         +:+     */
+/*   By: 0xC1ph3rX <marvin@42.fr>                   +#+  +:+       +#+        */
+/*                                                +#+#+#+#+#+   +#+           */
+/*   Created: 2025/12/11 21:42:03 by 0xC1ph3rX         #+#    #+#             */
+/*   Updated: 2025/12/11 21:42:11 by 0xC1ph3rX        ###   ########.fr       */
+/*                                                                            */
+/* ************************************************************************** */
+
 #include "parser.h"
 
-void check_required_elements(t_parser_data *data)
+static void	check_required_elements(t_parser_data *data)
 {
-    if (!data->no_tex.path) ft_error("Missing NO texture");
-    if (!data->so_tex.path) ft_error("Missing SO texture");
-    if (!data->we_tex.path) ft_error("Missing WE texture");
-    if (!data->ea_tex.path) ft_error("Missing EA texture");
-    if (data->flor.r == -1) ft_error("Missing floor color");
-    if (data->ceiling.r == -1) ft_error("Missing ceiling color");
+	if (!data->no_tex.path)
+		ft_error("Missing NO texture");
+	if (!data->so_tex.path)
+		ft_error("Missing SO texture");
+	if (!data->we_tex.path)
+		ft_error("Missing WE texture");
+	if (!data->ea_tex.path)
+		ft_error("Missing EA texture");
+	if (data->flor.r == -1)
+		ft_error("Missing floor color");
+	if (data->ceiling.r == -1)
+		ft_error("Missing ceiling color");
 }
 
-void rp_check_wall_2(t_parser_data *data)
+static void	check_walls(t_parser_data *data)
 {
-    int i;
-    int len;
-    i = 0;
+	int	i;
+	int	j;
 
-    while(i < data->map_height)
-    {
-        len = ft_strlen(data->map[i]);
-       
-        if(data->map[i][0] != ' ' && data->map[i][0] != '1')
-            ft_error("Map must be surrounded by walls");
-        
-        if(data->map[i][len - 1] != ' ' && data->map[i][len - 1] != '1')
-            ft_error("Map must be surrounded by walls");
-        
-        i++; 
-    }
+	j = 0;
+	while (j < data->map_width)
+	{
+		if (data->map[0][j] != '1' && data->map[0][j] != ' ')
+			ft_error("Map must be surrounded by walls");
+		if (data->map[data->map_height - 1][j] != '1'
+			&& data->map[data->map_height - 1][j] != ' ')
+			ft_error("Map must be surrounded by walls");
+		j++;
+	}
+	i = 0;
+	while (i < data->map_height)
+	{
+		if (data->map[i][0] != ' ' && data->map[i][0] != '1')
+			ft_error("Map must be surrounded by walls");
+		if (data->map[i][data->map_width - 1] != ' '
+			&& data->map[i][data->map_width - 1] != '1')
+			ft_error("Map must be surrounded by walls");
+		i++;
+	}
 }
 
-void rp_check_wall_1(t_parser_data *data)
+static void	check_map_chars(t_parser_data *data)
 {
-    int i;
-    
-    i = 0;
-    while(data->map[0][i])
-    {
-        if(data->map[0][i] != '1' && data->map[0][i] != ' ')
-            ft_error("Map must be surrounded by walls");
-        i++;
-    }
-    
-    i = 0;
-    while(data->map[data->map_height - 1][i])
-    {
-        if(data->map[data->map_height - 1][i] != '1' && data->map[data->map_height - 1][i] != ' ')
-            ft_error("Map must be surrounded by walls");
-        i++;
-    }
-    rp_check_wall_2(data);
-}
-
-
-		
-		
-
-void rp_check_characters(t_parser_data *data)
-{
-	int i;
-	int j;
-	char c;
+	int		i;
+	int		j;
+	char	c;
 
 	i = 0;
 	while (i < data->map_height)
@@ -71,8 +68,8 @@ void rp_check_characters(t_parser_data *data)
 		while (data->map[i][j])
 		{
 			c = data->map[i][j];
-			if (c != '0' && c != '1' && c != 'N' && c != 'S' && 
-				c != 'E' && c != 'W' && c != ' ')
+			if (c != '0' && c != '1' && c != 'N' && c != 'S' && c != 'E'
+				&& c != 'W' && c != ' ')
 				ft_error("Invalid character in map");
 			j++;
 		}
@@ -80,10 +77,10 @@ void rp_check_characters(t_parser_data *data)
 	}
 }
 
-void set_position(t_parser_data *data, int *pos_player)
+static void	get_player_position(t_parser_data *data, int *pos_player)
 {
-	int i;
-	int j;
+	int	i;
+	int	j;
 
 	i = 0;
 	while (i < data->map_height)
@@ -91,12 +88,14 @@ void set_position(t_parser_data *data, int *pos_player)
 		j = 0;
 		while (data->map[i][j])
 		{
-			if (data->map[i][j] == 'N' || data->map[i][j] == 'S' ||
-				data->map[i][j] == 'E' || data->map[i][j] == 'W')
+			if (data->map[i][j] == 'N' || data->map[i][j] == 'S'
+				|| data->map[i][j] == 'E' || data->map[i][j] == 'W')
 			{
 				(*pos_player)++;
 				data->player.x = j;
 				data->player.y = i;
+				data->player.dir = data->map[i][j];
+				data->map[i][j] = '0';
 			}
 			j++;
 		}
@@ -104,75 +103,53 @@ void set_position(t_parser_data *data, int *pos_player)
 	}
 }
 
-
-void rp_vertical_spaces(t_parser_data *data, int i, int j, int len) 
+static void	check_neighbors(t_parser_data *data, int i, int j)
 {
-	if(data->map[i][j] == '0' || data->map[i][j] == 'N' || 
-		data->map[i][j] == 'S' || data->map[i][j] == 'E' || 
-		data->map[i][j] == 'W')
-	{
-		if(j + 1 < len && data->map[i][j + 1] == ' ')
-			ft_error("Map not complete: walkable space adjacent to empty space");
-		if(j > 0 && data->map[i][j - 1] == ' ')
-			ft_error("Map not complete: walkable space adjacent to empty space");
-	}
+	if (data->map[i][j] != '0' && data->map[i][j] != 'N'
+		&& data->map[i][j] != 'S' && data->map[i][j] != 'E'
+		&& data->map[i][j] != 'W')
+		return ;
+	if (j + 1 >= data->map_width || data->map[i][j + 1] == ' ')
+		ft_error("Map not closed");
+	if (j == 0 || data->map[i][j - 1] == ' ')
+		ft_error("Map not closed");
+	if (i == 0 || data->map[i - 1][j] == ' ')
+		ft_error("Map not closed");
+	if (i + 1 >= data->map_height || data->map[i + 1][j] == ' ')
+		ft_error("Map not closed");
 }
 
-void rp_horizontal_spaces(t_parser_data *data, int i, int j)
+static void	check_map_closed(t_parser_data *data)
 {
-	int  above;
-	int below;
-	if(data->map[i][j] == '0' || data->map[i][j] == 'N' || 
-		data->map[i][j] == 'S' || data->map[i][j] == 'E' || 
-		data->map[i][j] == 'W')
-	{
-		if(i > 0)
-		{
-			above = ft_strlen(data->map[i - 1]);
-			if(j >= above || data->map[i - 1][j] == ' ')
-				ft_error("Map not complete: walkable space adjacent to empty space");
-		}
-		if(i + 1 < data->map_height)
-		{
-			below = ft_strlen(data->map[i + 1]);
-			if(j >= below || data->map[i + 1][j] == ' ')
-				ft_error("Map not complete: walkable space adjacent to empty space");
-		}
+	int	i;
+	int	j;
 
-	}
-}
-
-void rp_check_spaces(t_parser_data *data)
-{
-	int i;
-	int j;
-	int len;
 	i = 0;
-	while( i < data->map_height)
+	while (i < data->map_height)
 	{
 		j = 0;
-		len = ft_strlen(data->map[i]);
-		while( j < len)
+		while (j < data->map_width)
 		{
-			rp_horizontal_spaces(data, i, j);
-			rp_vertical_spaces(data, i, j,len);
-			j++	;
+			check_neighbors(data, i, j);
+			j++;
 		}
 		i++;
 	}
 }
-void rp_valid_map(t_parser_data *data)
+
+void	validate_map(t_parser_data *data)
 {
-	int pos_player;
+	int	pos_player;
 
 	pos_player = 0;
+	check_required_elements(data);
 	if (!data->map || !data->map_height)
 		ft_error("No map found");
-	rp_check_characters(data);
-	set_position(data, &pos_player);
+	check_map_chars(data);
+	get_player_position(data, &pos_player);
 	if (pos_player != 1)
 		ft_error("Map must have exactly one player");
-	
-	rp_check_spaces(data);
-	rp_check_wall_1(data);
+	check_map_closed(data);
+	check_walls(data);
 }
+
