@@ -1,69 +1,43 @@
-// TODO: add 42 header
-// TODO: fix normintte
+/* ************************************************************************** */
+/*                                                                            */
+/*                                                        :::      ::::::::   */
+/*   parse_texture.c                                    :+:      :+:    :+:   */
+/*                                                    +:+ +:+         +:+     */
+/*   By: 0xC1ph3rX <marvin@42.fr>                   +#+  +:+       +#+        */
+/*                                                +#+#+#+#+#+   +#+           */
+/*   Created: 2025/12/08 15:48:09 by 0xC1ph3rX         #+#    #+#             */
+/*   Updated: 2025/12/11 21:42:18 by 0xC1ph3rX        ###   ########.fr       */
+/*                                                                            */
+/* ************************************************************************** */
+
 #include "parser.h"
-int is_so(char *str , t_parser_data *data)
+ 
+static int	parse_texture_line(char *line, char *id, t_ptexture *tex, t_arena *arena)
 {
-	if(ft_strncmp(str,"SO ",3) == 0)
+	if (ft_strncmp(line, id, 2) == 0 && (line[2] == ' ' || line[2] == '\t'))
 	{
-		str += 3;
-		str = ws_sk(str);
-		check_xpm(str);
-		if(data->so_tex.path) ft_error("Duplicate SO");
-		data->so_tex.path = ft_strdup(str);
-		return(1);
+		line += 2;
+		line = ws_sk(line);
+		check_xpm(line);
+		if (tex->path)
+			ft_error("Duplicate texture");
+		tex->path = arena_strdup(arena, line);
+		return (1);
 	}
-	return(0);
-}
-int is_no(char *str , t_parser_data *data)
-{
-	if(ft_strncmp(str,"NO ",3) == 0)
-	{
-		str += 3;
-		str = ws_sk(str);
-		check_xpm(str);
-		if(data->no_tex.path) ft_error("Duplicate NO");
-		data->no_tex.path = ft_strdup(str);
-		return(1);
-	}
-	return(0);
+	return (0);
 }
 
-int is_we(char *str , t_parser_data *data)
+int	parse_texture(char *line, t_parser_data *data)
 {
-	if(ft_strncmp(str,"WE ",3) == 0)
-	{
-		str += 3;
-		str = ws_sk(str);
-		check_xpm(str);
-		if(data->we_tex.path) ft_error("Duplicate WE");
-		data->we_tex.path = ft_strdup(str);
-		return(1);
-	}
-	return(0);
-}
-int is_ea(char *str , t_parser_data *data)
-{
-	if(ft_strncmp(str,"EA ",3) == 0)
-	{
-		str += 3;
-		str = ws_sk(str);
-		check_xpm(str);
-		if(data->ea_tex.path) ft_error("Duplicate EA");
-		data->ea_tex.path = ft_strdup(str);
-		return(1);
-	}
-	return(0);
-}
-int texter(char *line , t_parser_data *data)
-{
-	char *p = ws_sk(line);
-	if(is_no(p,data))
-		return(1);
-	if(is_so(p,data))
-		return(1);
-	if(is_we(p,data))
-		return(1);
-	if(is_ea(p,data))
-		return(1);
-	return(0);
-}
+	char	*p;
+
+	p = ws_sk(line);
+	if (parse_texture_line(p, "NO", &data->no_tex, &data->arena))
+		return (1);
+	if (parse_texture_line(p, "SO", &data->so_tex, &data->arena))
+		return (1);
+	if (parse_texture_line(p, "WE", &data->we_tex, &data->arena))
+		return (1);
+	if (parse_texture_line(p, "EA", &data->ea_tex, &data->arena))
+		return (1);
+	return (0);
