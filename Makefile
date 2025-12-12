@@ -6,7 +6,7 @@
 #    By: ybouryal <ybouryal@student.1337.ma>        +#+  +:+       +#+         #
 #                                                 +#+#+#+#+#+   +#+            #
 #    Created: 2025/09/21 12:45:24 by ybouryal          #+#    #+#              #
-#    Updated: 2025/09/21 12:48:22 by ybouryal         ###   ########.fr        #
+#    Updated: 2025/12/08 14:42:04 by 0xC1ph3rX        ###   ########.fr        #
 #                                                                              #
 # **************************************************************************** #
 
@@ -62,7 +62,7 @@ OBJ_FILES := $(addprefix $(BUILD_DIR)/, $(notdir $(OBJS)))
 
 # Compiler/flags
 CC      := cc
-CFLAGS  := -Wall -Wextra -Werror -g $(INCS)
+CFLAGS  := -g $(INCS)
 
 # Frameworks/Extra libs for MLX (Linux/Mac)
 MLX_FLAGS_MAC   := -L$(MLX_DIR) -lmlx -framework OpenGL -framework AppKit

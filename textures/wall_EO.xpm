@@ -1,0 +1,78 @@
+/* XPM */
+static char * WE_wall_xpm[] = {
+/* columns rows colors chars-per-pixel */
+"64 64 8 1 ",
+"  c #141414", /* Black shadows */
+". c #2A2A2A", /* Dark stone */
+"X c #424242", /* Mid stone */
+"o c #616161", /* Light stone highlights */
+"+ c #2B1100", /* Dark Rust Shadow */
+"@ c #542804", /* Dark Rust */
+"# c #874507", /* Mid Rust */
+"$ c #C26910", /* Bright Rust */
+/* pixels */
+"XXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXX",
+"X..   ...XXXX...   ...XXXX...   ...XXXX...   ...XXXX...   ...XX",
+"X.. . ...XXXX... . ...XXXX... . ...XXXX... . ...XXXX... . ...XX",
+"X..   ...XXXX...   ...XXXX...   ...XXXX...   ...XXXX...   ...XX",
+"XXXXoooooXXXXXXXoooooXXXXXXXoooooXXXXXXXoooooXXXXXXXoooooXXXXXXX",
+"XXXXoooooXXXXXXXoooooXXXXXXXoooooXXXXXXXoooooXXXXXXXoooooXXXXXXX",
+"X..   ...XXXX...   ...XXXX...   ...XXXX...   ...XXXX...   ...XX",
+"X.. . ...XXXX... . ...XXXX... . ...XXXX... . ...XXXX... . ...XX",
+"XXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXX",
+"XXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXX",
+"XX++++++XXXX+++XXXXXX++++XXXXXXX+++XXXX+++XXXXXXX++++XXXXXXX+++X",
+"XX+$$#$+XXXX+@+XXXXXX+$#+XXXXXXX+@+XXXX+@+XXXXXXX+$#+XXXXXXX+@+X",
+"XX+@#$@+XXXX+@+XXXXXX+@#+XXXXXXX+@+XXXX+@+XXXXXXX+@#+XXXXXXX+@+X",
+"XX+#@$@+XXXX+@+XXXXXX+@$+XXXXXXX+@+XXXX+@+XXXXXXX+@$+XXXXXXX+@+X",
+"XX+@$#@+XXXX+@+XXXXXX+@$@@@@@XXX+@+XXXX+@+XXXXXXX+@#+XXXXXXX+@+X",
+"XX+$$#@+XXXX+@+XXXXXX+@@@@@@@XXX+@+XXXX+@+XXXXXXX+@$+XXXXXXX+@+X",
+"XX+#$#@+XXXX+@+XXXXXX++++++@#+XX+@+XXXX+@+XXXXXXX+@#+XXXXXXX+@+X",
+"XX+@#$@+XXXX+@+XXXXXX++++++@$+XX+@+XXXX+@+XXXXXXX+@#+XXXXXXX+@+X",
+"XX+@$#@+XXXX+@+XXXXXX+@##$#@#+XX+@+XXXX+@+XXXXXXX+@$+XXXXXXX+@+X",
+"XX+@#$@+XXXX+@+XXXXXX+@$#$@@#+XX+@+XXXX+@+XXXXXXX+@#+XXXXXXX+@+X",
+"XX++++++XXXX+++XXXXXX++++++++XXX+++XXXX+++XXXXXXX++++XXXXXXX+++X",
+"XXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXX",
+"XXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXX",
+"XX++++++XXXXX++++XXXXXXX+++XXXXX++++++XXX+++++++XXXXX++++++XXXXX",
+"XX+$$#$+XXXXX+$#+XXXXXXX+@+XXXXX+$$#$+XXX+$$$#$+XXXXX+$$#$+XXXXX",
+"XX+@##@+XXXXX+@#+XXXXXXX+@+XXXXX+@##@+XXX+@###$+XXXXX+@##@+XXXXX",
+"XX+#$#@+XXXXX+@$+XXXXXXX+@+XXXXX+@$#@+XXX+@+XXXXXXXXX+@#$XXXXXXX",
+"XX+@#$@+XXXXX+@#+XXXXXXX+@+XXXXX+#$#@+XXX+@+XXXXXXXXX+@#XXXXXXXX",
+"XX+$$#@+XXXXX+@$+XXXXXXX+@+XXXXX+@$$@+XXX+@###$+XXXXX+@$XXXXXXXX",
+"XX+#$#@+XXXXX+@#+XXXXXXX+@+XXXXX+#$#@+XXX+@###$+XXXXX+@#XXXXXXXX",
+"XX+@#$@+XXXXX+@$+XXXXXXX+@+XXXXX+@#$@+XXX+@+XXXXXXXXX+@$XXXXXXXX",
+"XX+@$#@+XXXXX+@#+XXXXXXX+@+XXXXX+@$#@+XXX+@+XXXXXXXXX+@#$XXXXXXX",
+"XX+$$#@+XXXXX+@$@@@@@XXX+@+XXXXX+$$#@+XXX+@###$+XXXXX+@$#@+XXXXX",
+"XX+@#$@+XXXXX+@@@@@@@XXX+@$$@@XX+@#$@+XXX+@$#$$+XXXXX+@#$@+XXXXX",
+"XX++++++XXXXX+++++++XXXX++++++XX++++++XXX+++++++XXXXX++++++XXXXX",
+"XXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXX",
+"XXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXX",
+"X..   ...XXXX...   ...XXXX...   ...XXXX...   ...XXXX...   ...XX",
+"X.. . ...XXXX... . ...XXXX... . ...XXXX... . ...XXXX... . ...XX",
+"XXXXoooooXXXXXXXoooooXXXXXXXoooooXXXXXXXoooooXXXXXXXoooooXXXXXXX",
+"XXXXoooooXXXXXXXoooooXXXXXXXoooooXXXXXXXoooooXXXXXXXoooooXXXXXXX",
+"X..   ...XXXX...   ...XXXX...   ...XXXX...   ...XXXX...   ...XX",
+"X.. . ...XXXX... . ...XXXX... . ...XXXX... . ...XXXX... . ...XX",
+"XXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXX",
+"XXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXX",
+"X..   ...XXXX...   ...XXXX...   ...XXXX...   ...XXXX...   ...XX",
+"X.. . ...XXXX... . ...XXXX... . ...XXXX... . ...XXXX... . ...XX",
+"XXXXoooooXXXXXXXoooooXXXXXXXoooooXXXXXXXoooooXXXXXXXoooooXXXXXXX",
+"XXXXoooooXXXXXXXoooooXXXXXXXoooooXXXXXXXoooooXXXXXXXoooooXXXXXXX",
+"X..   ...XXXX...   ...XXXX...   ...XXXX...   ...XXXX...   ...XX",
+"X.. . ...XXXX... . ...XXXX... . ...XXXX... . ...XXXX... . ...XX",
+"XXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXX",
+"XXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXX",
+"X..   ...XXXX...   ...XXXX...   ...XXXX...   ...XXXX...   ...XX",
+"X.. . ...XXXX... . ...XXXX... . ...XXXX... . ...XXXX... . ...XX",
+"XXXXoooooXXXXXXXoooooXXXXXXXoooooXXXXXXXoooooXXXXXXXoooooXXXXXXX",
+"XXXXoooooXXXXXXXoooooXXXXXXXoooooXXXXXXXoooooXXXXXXXoooooXXXXXXX",
+"X..   ...XXXX...   ...XXXX...   ...XXXX...   ...XXXX...   ...XX",
+"X.. . ...XXXX... . ...XXXX... . ...XXXX... . ...XXXX... . ...XX",
+"XXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXX",
+"XXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXX",
+"X..   ...XXXX...   ...XXXX...   ...XXXX...   ...XXXX...   ...XX",
+"X.. . ...XXXX... . ...XXXX... . ...XXXX... . ...XXXX... . ...XX",
+"XXXXoooooXXXXXXXoooooXXXXXXXoooooXXXXXXXoooooXXXXXXXoooooXXXXXXX"
+};

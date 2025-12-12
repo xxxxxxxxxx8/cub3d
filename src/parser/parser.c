@@ -1,14 +1,23 @@
-// TODO: add 42 header
+/* ************************************************************************** */
+/*                                                                            */
+/*                                                        :::      ::::::::   */
+/*   parser.c                                           :+:      :+:    :+:   */
+/*                                                    +:+ +:+         +:+     */
+/*   By: 0xC1ph3rX <marvin@42.fr>                   +#+  +:+       +#+        */
+/*                                                +#+#+#+#+#+   +#+           */
+/*   Created: 2025/12/08 15:47:11 by 0xC1ph3rX         #+#    #+#             */
+/*   Updated: 2025/12/11 21:42:14 by 0xC1ph3rX        ###   ########.fr       */
+/*                                                                            */
+/* ************************************************************************** */
+
 #include "parser.h"
 
-// TODO: add a function parse that take parser_data object and fill it
-// prototype: int parse(t_parser_data *p_data);
 int	parse(int ac, char **av, t_parser_data *p_data)
 {
-	rp_check_args(av, ac);
-	rp_init_data(p_data);
-	rp_get_config(av[1], p_data);
-	check_required_elements(p_data);
-	rp_valid_map(p_data);
+	check_args(av, ac);
+	init_data(p_data);
+	get_config(av[1], p_data);
+	pad_map(p_data);
+	validate_map(p_data);
 	return (0);
 }
