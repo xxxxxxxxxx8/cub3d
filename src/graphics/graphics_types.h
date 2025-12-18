@@ -38,7 +38,7 @@ typedef struct s_window
 {
 	void	*display;
 	void	*window;
-	t_image	*images;
+	t_image	*image;
 	int		height;
 	int		width;
 	char	*title;

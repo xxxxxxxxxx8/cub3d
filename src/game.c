@@ -6,7 +6,7 @@
 /*   By: ybouryal <ybouryal@student.1337.ma>        +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2025/09/21 02:08:06 by ybouryal          #+#    #+#             */
-/*   Updated: 2025/09/21 11:30:14 by ybouryal         ###   ########.fr       */
+/*   Updated: 2025/12/18 16:20:49 by ybouryal         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -19,6 +19,7 @@
 #include "parser/parser.h"
 #include "graphics/texture.h"
 #include "render.h"
+#include "utils.h"
 #include <assert.h>
 
 int	window_init(t_window *w);
@@ -31,7 +32,7 @@ int	game_init(t_parser_data *p_data, t_game *game)
 	// 	return (GAME_ERR_PARAM);
 	assert(game != NULL);
 	assert(p_data != NULL);
-	if (arena_create(&game->arena, CUB3D_GAME_MAX_ARENA_SIZE, 0) != ARENA_OK)
+	if (arena_create(&game->arena, MAX_ARENA_SIZE, 0) != ARENA_OK)
 		return (GAME_ERR_ARENA);
 	game->screen = arena_alloc(&game->arena, sizeof(t_window));
 	if (window_init(game->screen) != 0)
@@ -50,7 +51,7 @@ int	game_init(t_parser_data *p_data, t_game *game)
 		return (GAME_ERR_TEXTURE);
 	if (set_hooks(game) != 0)
 		return (GAME_ERR_HOOKS);
-	window_renderer_run(game->screen, render_frame, game);
+	window_renderer_register(game->screen, game_loop, game);
 	return (GAME_OK);
 }
 
@@ -86,3 +87,4 @@ int	image_init(t_window *w, t_image *img)
 	img->width = CUB3D_WINDOW_WIDTH;
 	return (image_create(w, img));
 }
+

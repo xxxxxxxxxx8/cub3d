@@ -41,7 +41,9 @@ $(PARSER_DIR)/parser.c \
 $(PARSER_DIR)/parse_texture.c \
 $(PARSER_DIR)/validate_map.c \
 $(SRC_DIR)/main.c \
-$(SRC_DIR)/hooks.c
+$(SRC_DIR)/hooks.c \
+$(SRC_DIR)/ray.c \
+$(SRC_DIR)/utils.c
 
 # Headers
 INCS := \

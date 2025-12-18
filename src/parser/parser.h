@@ -6,7 +6,7 @@
 /*   By: 0xC1ph3rX <marvin@42.fr>                   +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2025/12/08 15:48:24 by 0xC1ph3rX         #+#    #+#             */
-/*   Updated: 2025/12/11 21:44:15 by 0xC1ph3rX        ###   ########.fr       */
+/*   Updated: 2025/12/18 16:10:12 by ybouryal         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -15,13 +15,7 @@
 #ifndef PARSER_H
 # define PARSER_H
 
-# include "../../libft/libft.h"
-# include <fcntl.h>
-# include <stdlib.h>
-# include <unistd.h>
-# include <stdio.h>
-# include <math.h>
-# include "../arena/arena.h"
+# include "../common.h"
 
 # define ARENA_ALLOC_SIZE 64
 

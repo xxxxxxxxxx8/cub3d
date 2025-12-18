@@ -41,3 +41,4 @@ int	parse_texture(char *line, t_parser_data *data)
 	if (parse_texture_line(p, "EA", &data->ea_tex, &data->arena))
 		return (1);
 	return (0);
+}

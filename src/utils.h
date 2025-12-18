@@ -1,30 +1,23 @@
 /* ************************************************************************** */
 /*                                                                            */
 /*                                                        :::      ::::::::   */
-/*   raycaster.h                                        :+:      :+:    :+:   */
+/*   utils.h                                            :+:      :+:    :+:   */
 /*                                                    +:+ +:+         +:+     */
 /*   By: ybouryal <ybouryal@student.1337.ma>        +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
-/*   Created: 2025/09/21 16:56:09 by ybouryal          #+#    #+#             */
-/*   Updated: 2025/09/21 16:58:08 by ybouryal         ###   ########.fr       */
+/*   Created: 2025/12/17 11:56:54 by ybouryal          #+#    #+#             */
+/*   Updated: 2025/12/18 16:23:53 by ybouryal         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
-#ifndef RAYCASTER_H
-# define RAYCASTER_H
+#ifndef UTILS_H
+# define UTILS_H
 
-# include "game.h"
+#include "common.h"
+#include "sys/time.h"
 
-typedef struct s_ray_hit
-{
-	int		map_x;
-	int		map_y;
-	int		side;
-	double	perp_wall_dist;
-	int		tex_num;
-	double	tex_x;
-}	t_ray_hit;
+// double normalize_angle(double angle);
 
-void	cast_ray(t_game *game, int x, t_ray_hit *hit);
+long get_current_time_ms(void);
 
-#endif /* RAYCASTER_H */
+#endif /* UTILS_H */

@@ -22,7 +22,7 @@ void	window_destroy(t_window *w);
 int		window_display_image(t_window *w, const t_image *image);
 void	window_set_event_handlers(t_window *w, const t_event_handlers *handlers);
 
-void	window_renderer_run(t_window *w, int (*renderer)(void *data), void *user_data);
+void	window_renderer_register(t_window *w, int (*renderer)(void *data), void *user_data);
 void	window_run(t_window *w);
 void	window_stop(t_window *w);
 

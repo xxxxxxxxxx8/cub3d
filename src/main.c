@@ -10,8 +10,10 @@
 /*                                                                            */
 /* ************************************************************************** */
 
+#include "arena/arena.h"
 #include "cub3d.h"
 #include "parser/parser.h"
+#include "game.h"
 
 void	cleanup(t_game *game);
 
@@ -19,11 +21,13 @@ int	main(int ac, char **av)
 {
 	t_parser_data	p_data;
 	t_game			game;
+
 	parse(ac, av, &p_data);
 	if (game_init(&p_data, &game) != 0)
 		return (cleanup(&game), 1);
 	game_run(&game);
 	cleanup(&game);
+	arena_destroy(&p_data.arena);
 	return (0);
 }
 
@@ -31,8 +35,7 @@ void	cleanup(t_game *game)
 {
 	int	i;
 
-	if (!game)
-		return ;
+	assert(game);
 	image_destroy(game->screen, game->frame);
 	i = 0;
 	while (i < 4)

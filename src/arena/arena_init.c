@@ -41,6 +41,7 @@ t_arena_error	arena_create(
 	arena->buffer = malloc(sizeof(char) * size);
 	if (!arena->buffer)
 		return (ARENA_ERROR_OUT_OF_MEMORY);
+	// ft_memset(arena->buffer, 0, sizeof(char) * size);
 	arena->size = size;
 	arena->offset = 0;
 	if (alignment < ARENA_DEFAULT_ALIGNMENT || alignment == 0)

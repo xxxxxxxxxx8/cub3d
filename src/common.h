@@ -6,19 +6,108 @@
 /*   By: ybouryal <ybouryal@student.1337.ma>        +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2025/08/17 10:19:43 by ybouryal          #+#    #+#             */
-/*   Updated: 2025/08/17 12:27:47 by ybouryal         ###   ########.fr       */
+/*   Updated: 2025/12/18 16:21:05 by ybouryal         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
 #ifndef COMMON_H
 # define COMMON_H
 
+# define PI 3.1415926535
+# define MAX_ARENA_SIZE (256 * 100)
+
+# define CUB3D_FPS 60
+# define CUB3D_FRAME_TIME (1000 / CUB3D_FPS)
+# define CUB3D_MAX_TEXTURES 4
+# define CUB3D_WINDOW_TITLE "*cub3d*"
+# define CUB3D_TILE_SIZE 32
+# define CUB3D_NUM_ROWS 11
+# define CUB3D_NUM_COLS 15
+# define CUB3D_WALL_STRIP_WIDTH 4
+# define CUB3D_FOV_ANGLE (60 * (PI / 180)) // radian
+# define CUB3D_WINDOW_HEIGHT (CUB3D_TILE_SIZE * CUB3D_NUM_ROWS)
+# define CUB3D_WINDOW_WIDTH (CUB3D_TILE_SIZE * CUB3D_NUM_COLS)
+# define CUB3D_NUM_RAYS (int)(CUB3D_WINDOW_WIDTH / CUB3D_WALL_STRIP_WIDTH)
+
+# include "graphics/graphics_types.h"
+# include "arena/arena.h"
+# include "../libft/libft.h"
+
 # include <stdio.h>
+# include <fcntl.h>
+# include <unistd.h>
 # include <stdint.h>
 # include <stdlib.h>
 # include <limits.h>
 # include <stdbool.h>
+# include <math.h>
 # include <string.h>
-# include "../libft/libft.h"
+# include <assert.h>
+
+typedef struct s_input
+{
+	int	up;
+	int	down;
+	int	right;
+	int	left;
+	int	w;
+	int	a;
+	int	s;
+	int	d;
+}	t_input;
+
+enum {
+	GAME_OK = 0,
+	GAME_ERR_PARAM,
+	GAME_ERR_ARENA,
+	GAME_ERR_WINDOW,
+	GAME_ERR_IMAGE,
+	GAME_ERR_MAP,
+	GAME_ERR_PLAYER,
+	GAME_ERR_TEXTURE,
+	GAME_ERR_HOOKS
+};
+
+typedef struct s_ray
+{
+	double	ray_angle;
+	int		hit_x;
+	int		hit_y;
+	int		distance;
+	int		dir_h;
+	int		dir_v;
+}	t_ray;
+
+typedef struct s_map
+{
+	char		**grid;
+	int			width;
+	int			height;
+}	t_map;
+
+typedef struct s_player
+{
+	double	x;
+	double	y;
+	double	dir_x;
+	double	dir_y;
+	double	plane_x;
+	double	plane_y;
+	double	move_speed;
+	double	rot_speed;
+}	t_player;
+
+typedef struct s_game
+{
+	t_arena		arena;
+	t_window	*screen;
+	t_image		*frame;
+	t_map		map;
+	t_player	player;
+	t_texture	texs[CUB3D_MAX_TEXTURES];
+	int			*key_states;
+	t_ray		rays[CUB3D_NUM_RAYS];
+	int			running;
+}	t_game;
 
 #endif /* COMMON_H */

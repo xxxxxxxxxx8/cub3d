@@ -6,17 +6,22 @@
 /*   By: ybouryal <ybouryal@student.1337.ma>        +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2025/08/17 10:18:29 by ybouryal          #+#    #+#             */
-/*   Updated: 2025/08/17 12:18:59 by ybouryal         ###   ########.fr       */
+/*   Updated: 2025/12/18 16:04:49 by ybouryal         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
 #ifndef ARENA_H
 # define ARENA_H
 
-# include "../common.h"
+# include <stdio.h>
+# include <stdint.h>
+# include <stdlib.h>
+# include <limits.h>
+# include <stdbool.h>
+# include <string.h>
 
 # define ARENA_DEFAULT_ALIGNMENT	sizeof(void *)
-# define ARENA_MAGIC_NUMBER			0xdeadbeef
+# define ARENA_MAGIC_NUMBER			0xDEADBEEF
 
 typedef struct s_arena
 {

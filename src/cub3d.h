@@ -6,7 +6,7 @@
 /*   By: ybouryal <ybouryal@student.1337.ma>        +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2025/08/24 11:31:29 by ybouryal          #+#    #+#             */
-/*   Updated: 2025/09/21 11:29:45 by ybouryal         ###   ########.fr       */
+/*   Updated: 2025/12/18 16:01:50 by ybouryal         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -21,6 +21,7 @@
 # include "parser/parser.h"
 # include "map.h"
 # include "player.h"
-# include "game.h"
+
+
 
 #endif /* CUB3D_H */

@@ -6,63 +6,98 @@
 /*   By: ybouryal <ybouryal@student.1337.ma>        +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2025/09/21 11:12:12 by ybouryal          #+#    #+#             */
-/*   Updated: 2025/09/21 17:12:25 by ybouryal         ###   ########.fr       */
+/*   Updated: 2025/12/18 16:20:26 by ybouryal         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
 #include "render.h"
-#include "raycaster.h"
+#include "map.h"
+#include "player.h"
+#include "ray.h"
+#include "utils.h"
+#include <stdio.h>
 
-static void	draw_wall_slice(t_game *game, int x, t_ray_hit *hit);
-
-static void	draw_floor_ceiling(t_game *game, int x, t_ray_hit *hit);
-
-static void	draw_player(t_image *frame, t_player player);
-
-int	render_frame(void *data)
+void	game_update(t_game *game)
 {
+	ray_cast(game, &game->rays[0]);
+}
+
+int	game_loop(void *data)
+{
+	static long	last_time = 0;
+	long		now;
 	t_game		*game;
-	int			x;
-	t_ray_hit	hit;
 
 	game = (t_game *)data;
-	x = 0;
-	while (x < CUB3D_WINDOW_WIDTH)
-	{
-		cast_ray(game, x, &hit);
-		draw_wall_slice(game, x, &hit);
-		draw_floor_ceiling(game, x, &hit);
-		x++;
-	}
-	// draw_player(game->frame, game->player);
+	if (!game->running)
+		return (window_stop(game->screen), 0);
+	now = get_current_time_ms();
+	if (now - last_time > CUB3D_FRAME_TIME)
+		return (0);
+	last_time = now;
+	game_update(game);
+	game_render(game);
+	return (0);
+}
+
+int	game_render(t_game *game)
+{
+	int			x;
+
+	map_render(game, &game->map);
+	player_render(game, &game->player);
+	ray_render(game, &game->rays[0]);
 	window_display_image(game->screen, game->frame);
 	return (0);
 }
 
-static void	draw_wall_slice(t_game *game, int x, t_ray_hit *hit)
-{
-	return ;
-}
-
-static void	draw_floor_ceiling(t_game *game, int x, t_ray_hit *hit)
-{
-	return ;
-}
-
-static void	draw_player(t_image *frame, t_player player)
+void	map_render(t_game *game, t_map *map)
 {
 	int	i;
 	int	j;
 
-	i = player.x;
-	while (i < player.x + 20)
+	i = 0;
+	while (i < CUB3D_NUM_COLS)
 	{
-		j = player.y;
-		while (j < player.y + 20)
+		j = 0;
+		while (j < CUB3D_NUM_ROWS)
 		{
-			image_draw_pixel(frame, i, j, 0x00FF00);
+			if (map_wall_at(&game->map, i * CUB3D_TILE_SIZE, j * CUB3D_TILE_SIZE))
+				image_draw_tile(game->frame, i * CUB3D_TILE_SIZE, j * CUB3D_TILE_SIZE, 0xFF000000);
+			else
+				image_draw_tile(game->frame, i * CUB3D_TILE_SIZE, j * CUB3D_TILE_SIZE, 0xFFFFFFFF);
 			j++;
 		}
 		i++;
 	}
+}
+
+void	player_render(t_game *game, t_player *player)
+{
+	int	i;
+	int	j;
+
+	printf("player.x %f; player.y %f\n", player->x, player->y);
+	i = player->x - 10;
+	while (i < player->x + 10)
+	{
+		j = player->y - 10;
+		while (j < player->y + 10)
+		{
+			image_draw_pixel(game->frame, i, j, 0xFFFF0000);
+			j++;
+		}
+		i++;
+	}
+}
+
+void	ray_render(t_game *game, t_ray *ray)
+{
+	int	x[2], y[2];
+
+	x[0] = game->player.x;
+	x[1] = ray->hit_x;
+	y[0] = game->player.y;
+	y[1] = ray->hit_y;
+	image_draw_line(game->frame, x, y, 0xFFFF0000);
 }

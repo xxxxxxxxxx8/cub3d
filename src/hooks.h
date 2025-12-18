@@ -6,17 +6,17 @@
 /*   By: ybouryal <ybouryal@student.1337.ma>        +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2025/09/21 10:54:27 by ybouryal          #+#    #+#             */
-/*   Updated: 2025/09/21 11:27:17 by ybouryal         ###   ########.fr       */
+/*   Updated: 2025/12/18 16:23:37 by ybouryal         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
 #ifndef HOOKS_H
 # define HOOKS_H
 
-#include "graphics/graphics_types.h"
-#include "graphics/window.h"
-#include "game.h"
-#include "render.h"
+# include "graphics/graphics_types.h"
+# include "graphics/window.h"
+# include "common.h"
+# include "render.h"
 
 int	on_key_press(int key, void *data);
 

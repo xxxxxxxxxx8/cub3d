@@ -6,7 +6,7 @@
 /*   By: ybouryal <ybouryal@student.1337.ma>        +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2025/09/21 10:56:27 by ybouryal          #+#    #+#             */
-/*   Updated: 2025/09/21 11:27:12 by ybouryal         ###   ########.fr       */
+/*   Updated: 2025/12/18 16:21:47 by ybouryal         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -16,7 +16,9 @@ void	cleanup(t_game *game);
 
 int	on_key_press(int key, void *data)
 {
-	printf("I'm giggled\n");
+	t_game	*game;
+
+	game = (t_game *)data;
 	if (key == KEY_ESCAPE || key == KEY_Q)
 		return (on_destroy(data));
 	return (0);
@@ -24,6 +26,9 @@ int	on_key_press(int key, void *data)
 
 int	on_key_release(int key, void *data)
 {
+	t_game	*game;
+
+	game = (t_game *)data;
 	if (key == KEY_ESCAPE || key == KEY_Q)
 		return (on_destroy(data));
 	return (0);
@@ -31,15 +36,17 @@ int	on_key_release(int key, void *data)
 
 int	on_destroy(void *data)
 {
-	// cleanup(data);
-	// exit(0);
-	window_stop(((t_game *)data)->screen);
+	t_game	*game;
+
+	game = (t_game *)data;
+	game->running = 0;
+	// window_stop(((t_game *)data)->screen);
 	return (0);
 }
 
 int	on_expose(void *data)
 {
-	render_frame(data);
+	game_render(data);
 	return (0);
 }
 

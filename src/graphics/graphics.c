@@ -11,6 +11,8 @@
 /* ************************************************************************** */
 
 #include "graphics.h"
+#include <assert.h>
+#include <stdlib.h>
 
 void	*graphics_init(void)
 {
@@ -22,5 +24,9 @@ void	*graphics_init(void)
 
 void	graphics_destroy(void *display)
 {
+	// if (!display)
+	// 	return ;
+	assert(display);
 	mlx_destroy_display(display);
+	free(display);
 }
