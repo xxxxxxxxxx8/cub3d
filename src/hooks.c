@@ -11,8 +11,7 @@
 /* ************************************************************************** */
 
 #include "hooks.h"
-
-void	cleanup(t_game *game);
+#include "render.h"
 
 int	on_key_press(int key, void *data)
 {
@@ -20,7 +19,19 @@ int	on_key_press(int key, void *data)
 
 	game = (t_game *)data;
 	if (key == KEY_ESCAPE || key == KEY_Q)
-		return (on_destroy(data));
+		game->keys.exit = 1;
+	else if (key == KEY_A || key == KEY_H)
+		game->keys.strafe_left = 1;
+	else if (key == KEY_S || key == KEY_DOWN || key == KEY_J)
+		game->keys.backward = 1;
+	else if (key == KEY_W || key == KEY_UP || key == KEY_K)
+		game->keys.forward = 1;
+	else if (key == KEY_D || key == KEY_L)
+		game->keys.strafe_right = 1;
+	else if (key == KEY_LEFT)
+		game->keys.turn_left = 1;
+	else if (key == KEY_RIGHT)
+		game->keys.turn_right = 1;
 	return (0);
 }
 
@@ -30,7 +41,19 @@ int	on_key_release(int key, void *data)
 
 	game = (t_game *)data;
 	if (key == KEY_ESCAPE || key == KEY_Q)
-		return (on_destroy(data));
+		game->keys.exit = 1;
+	else if (key == KEY_A || key == KEY_H)
+		game->keys.strafe_left = 0;
+	else if (key == KEY_S || key == KEY_DOWN || key == KEY_J)
+		game->keys.backward = 0;
+	else if (key == KEY_W || key == KEY_UP || key == KEY_K)
+		game->keys.forward = 0;
+	else if (key == KEY_D || key == KEY_L)
+		game->keys.strafe_right = 0;
+	else if (key == KEY_LEFT)
+		game->keys.turn_left = 0;
+	else if (key == KEY_RIGHT)
+		game->keys.turn_right = 0;
 	return (0);
 }
 
@@ -39,14 +62,13 @@ int	on_destroy(void *data)
 	t_game	*game;
 
 	game = (t_game *)data;
-	game->running = 0;
-	// window_stop(((t_game *)data)->screen);
+	game->keys.exit = 0;
 	return (0);
 }
 
 int	on_expose(void *data)
 {
-	game_render(data);
+	game_loop(data);
 	return (0);
 }
 

@@ -11,12 +11,14 @@
 /* ************************************************************************** */
 
 #ifndef PLAYER_H
-# define PLAYER_H
+#define PLAYER_H
 
-# include "parser/parser.h"
-# include <assert.h>
-# include "graphics/image.h"
+#include "graphics/image.h"
+#include "parser/parser.h"
+#include <assert.h>
 
-int	player_init(t_parser_data *p_data, t_player *player);
+int player_init(t_parser_data *p_data, t_player *player);
+
+void player_update(t_game *game, double delta_time);
 
 #endif /* PLAYER_H */

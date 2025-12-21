@@ -11,12 +11,12 @@
 /* ************************************************************************** */
 
 #ifndef UTILS_H
-# define UTILS_H
+#define UTILS_H
 
 #include "common.h"
 #include "sys/time.h"
 
-// double normalize_angle(double angle);
+double normalize_angle(double angle);
 
 long get_current_time_ms(void);
 

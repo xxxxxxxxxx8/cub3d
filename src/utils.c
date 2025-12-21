@@ -12,13 +12,14 @@
 
 #include "utils.h"
 
-// double	normalize_angle(double angle)
-// {
-// 	angle = angle % (2 * PI);
-// 	if (angle < 0)
-// 		angle = (2 * PI) + angle;
-// 	return (angle);
-// }
+double	normalize_angle(double angle)
+{
+    if (angle < 0)
+		angle += 2 * PI;
+    else if (angle >= 2 * PI)
+		angle -= 2 * PI;
+	return (angle);
+}
 
 long get_current_time_ms(void)
 {

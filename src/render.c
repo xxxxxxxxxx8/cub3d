@@ -11,44 +11,46 @@
 /* ************************************************************************** */
 
 #include "render.h"
+#include "graphics/window.h"
 #include "map.h"
 #include "player.h"
 #include "ray.h"
 #include "utils.h"
 #include <stdio.h>
 
-void	game_update(t_game *game)
+void	game_update(t_game *game, long delta_time)
 {
-	ray_cast(game, &game->rays[0]);
+	// ray_cast(game, &game->rays[0]);
+	player_update(game, (double)delta_time);
 }
 
 int	game_loop(void *data)
 {
 	static long	last_time = 0;
 	long		now;
+	long		delta_time;
 	t_game		*game;
 
 	game = (t_game *)data;
-	if (!game->running)
+	if (game->keys.exit)
 		return (window_stop(game->screen), 0);
 	now = get_current_time_ms();
-	if (now - last_time > CUB3D_FRAME_TIME)
+	delta_time = now - last_time;
+	if (delta_time < CUB3D_FRAME_TIME)
 		return (0);
 	last_time = now;
-	game_update(game);
+	game_update(game, delta_time);
 	game_render(game);
 	return (0);
 }
 
-int	game_render(t_game *game)
+void	game_render(t_game *game)
 {
-	int			x;
-
+	window_clear_image(game->screen);
 	map_render(game, &game->map);
 	player_render(game, &game->player);
-	ray_render(game, &game->rays[0]);
+	// ray_render(game, &game->rays[0]);
 	window_display_image(game->screen, game->frame);
-	return (0);
 }
 
 void	map_render(t_game *game, t_map *map)
@@ -84,7 +86,7 @@ void	player_render(t_game *game, t_player *player)
 		j = player->y - 10;
 		while (j < player->y + 10)
 		{
-			image_draw_pixel(game->frame, i, j, 0xFFFF0000);
+			image_draw_pixel(game->frame, i, j, 0xFFFF00A0);
 			j++;
 		}
 		i++;

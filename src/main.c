@@ -22,8 +22,10 @@ int	main(int ac, char **av)
 	t_parser_data	p_data;
 	t_game			game;
 
+	ft_memset(&game, 0, sizeof(t_game));
+	ft_memset(&p_data, 0, sizeof(t_parser_data));
 	parse(ac, av, &p_data);
-	if (game_init(&p_data, &game) != 0)
+	if (game_init(&p_data, &game) != GAME_OK)
 		return (cleanup(&game), 1);
 	game_run(&game);
 	cleanup(&game);
@@ -35,6 +37,8 @@ void	cleanup(t_game *game)
 {
 	int	i;
 
+	// if (!game)
+	// 	return ;
 	assert(game);
 	image_destroy(game->screen, game->frame);
 	i = 0;

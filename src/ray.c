@@ -29,8 +29,8 @@ void	ray_cast(t_game *game, t_ray *ray)
 {
 	int	yintercept;
 	int	xintercept;
-	int	ystep;
-	int	xstep;
+	double	ystep;
+	double	xstep;
 	int	ynext;
 	int	xnext;
 	int	h_hit;
@@ -72,3 +72,8 @@ void	ray_cast(t_game *game, t_ray *ray)
 	ray->hit_x = h_hit_x;
 	ray->hit_y = h_hit_y;
 }
+
+// void	cast_all_rays(t_game *game)
+// {
+//
+// }

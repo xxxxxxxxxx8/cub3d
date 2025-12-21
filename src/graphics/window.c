@@ -42,6 +42,14 @@ int	window_display_image(t_window *window, const t_image *image)
 	return (0);
 }
 
+int	window_clear_image(t_window *window)
+{
+	if (!window)
+		return (-1);
+	mlx_clear_window(window->display, window->window);
+	return (0);
+}
+
 void	window_set_event_handlers(t_window *w, const t_event_handlers *handlers)
 {
 	if (handlers->on_expose)
@@ -49,7 +57,6 @@ void	window_set_event_handlers(t_window *w, const t_event_handlers *handlers)
 	if (handlers->on_destroy)
 		mlx_hook(w->window, ON_DESTROY, 0, handlers->on_destroy, handlers->user_data);
 	if (handlers->on_key_press)
-		// mlx_key_hook(w->window, handlers->on_key_press, handlers->user_data);
 		mlx_hook(w->window, ON_KEYDOWN, 1L, handlers->on_key_press, handlers->user_data);
 	if (handlers->on_key_release)
 		mlx_hook(w->window, ON_KEYUP, (1L << 1), handlers->on_key_release, handlers->user_data);

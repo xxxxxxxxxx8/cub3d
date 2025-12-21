@@ -11,24 +11,26 @@
 /* ************************************************************************** */
 
 #ifndef RENDER_H
-# define RENDER_H
+#define RENDER_H
 
-# include "game.h"
-# include "ray.h"
-# include "graphics/image.h"
-# include "graphics/window.h"
-# include "player.h"
+#include "game.h"
+#include "graphics/image.h"
+#include "graphics/window.h"
+#include "player.h"
+#include "ray.h"
 
-int		game_render(t_game *game);
+void game_update(t_game *game, long delta_time);
 
-int		game_loop(void *data);
+void game_render(t_game *game);
 
-void	map_render(t_game *game, t_map *map);
+int game_loop(void *data);
 
-void	ray_render(t_game *game, t_ray *ray);
+void map_render(t_game *game, t_map *map);
 
-void	player_render(t_game *game, t_player *player);
+void ray_render(t_game *game, t_ray *ray);
 
-void	ray_cast(t_game *game, t_ray *ray);
+void player_render(t_game *game, t_player *player);
+
+void ray_cast(t_game *game, t_ray *ray);
 
 #endif /* RENDER_H */

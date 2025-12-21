@@ -55,12 +55,12 @@ void	image_draw_pixel(t_image *img, int x, int y, int color)
 
 	if (x >= 0 && x < img->width && y >= 0 && y < img->height)
 	{
-		dst = img->addr + (y * img->line_length + x * img->bpp / 8);
+		dst = img->addr + (y * img->line_length + x * (img->bpp / 8));
 		*(unsigned int *)dst = color;
 	}
 }
 
-// temporary function
+// temporary functions
 void	image_draw_tile(t_image *img, int x, int y, int color)
 {
 	int	i;
