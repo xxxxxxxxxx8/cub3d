@@ -73,8 +73,11 @@ typedef struct s_ray {
   int hit_x;
   int hit_y;
   int distance;
-  int dir_h;
-  int dir_v;
+  int dir_up;
+  int dir_down;
+  int dir_right;
+  int dir_left;
+  int v_hit;
 } t_ray;
 
 typedef struct s_map {

@@ -27,7 +27,7 @@ int game_loop(void *data);
 
 void map_render(t_game *game, t_map *map);
 
-void ray_render(t_game *game, t_ray *ray);
+void rays_render(t_game *game);
 
 void player_render(t_game *game, t_player *player);
 

@@ -35,10 +35,10 @@ int	player_init(t_parser_data *p_data, t_player *player)
 void	player_update(t_game *game, double delta_time)
 {
 	t_player	*p;
-	double	rot_step;
-	double	mov_step;
-	double	strafe_step;
-	double	dx, dy;
+	double		rot_step;
+	double		mov_step;
+	double		strafe_step;
+	double		dx, dy;
 
 	rot_step = 0;
 	mov_step = 0;
@@ -62,15 +62,15 @@ void	player_update(t_game *game, double delta_time)
 	dx = cos(p->angle) * mov_step - sin(p->angle) * strafe_step;
 	dy = sin(p->angle) * mov_step + cos(p->angle) * strafe_step;
 
-    double length = sqrt(dx*dx + dy*dy);
-    if (length > p->move_speed * delta_time)
-    {
-        double scale = (p->move_speed * delta_time) / length;
-        dx *= scale;
-        dy *= scale;
-    }
-	if (map_wall_at(&game->map, p->x + dx, p->y + dy))
+    // double length = sqrt(dx*dx + dy*dy);
+    // if (length > p->move_speed * delta_time)
+    // {
+    //     double scale = (p->move_speed * delta_time) / length;
+    //     dx *= scale;
+    //     dy *= scale;
+    // }
+	if (!map_wall_at(&game->map, p->x + dx, p->y))
 		p->x += dx;
-	if (map_wall_at(&game->map, p->x + dx, p->y + dy))
+	if (!map_wall_at(&game->map, p->x, p->y + dy))
 		p->y += dy;
 }

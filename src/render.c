@@ -20,8 +20,8 @@
 
 void	game_update(t_game *game, long delta_time)
 {
-	// ray_cast(game, &game->rays[0]);
 	player_update(game, (double)delta_time);
+	cast_all_rays(game);
 }
 
 int	game_loop(void *data)
@@ -49,57 +49,88 @@ void	game_render(t_game *game)
 	window_clear_image(game->screen);
 	map_render(game, &game->map);
 	player_render(game, &game->player);
-	// ray_render(game, &game->rays[0]);
+	rays_render(game);
 	window_display_image(game->screen, game->frame);
 }
 
 void	map_render(t_game *game, t_map *map)
 {
-	int	i;
-	int	j;
+	int	col;
+	int	row;
+	int	x;
+	int	y;
 
-	i = 0;
-	while (i < CUB3D_NUM_COLS)
+	col = 0;
+	while (col < map->width)
 	{
-		j = 0;
-		while (j < CUB3D_NUM_ROWS)
+		row = 0;
+		while (row < map->height)
 		{
-			if (map_wall_at(&game->map, i * CUB3D_TILE_SIZE, j * CUB3D_TILE_SIZE))
-				image_draw_tile(game->frame, i * CUB3D_TILE_SIZE, j * CUB3D_TILE_SIZE, 0xFF000000);
+			x = col * CUB3D_TILE_SIZE;
+			y = row * CUB3D_TILE_SIZE;
+
+			if (map_wall_at(map, x, y))
+				image_draw_tile(game->frame, x, y, 0xFF000000); // black for wall
 			else
-				image_draw_tile(game->frame, i * CUB3D_TILE_SIZE, j * CUB3D_TILE_SIZE, 0xFFFFFFFF);
-			j++;
+				image_draw_tile(game->frame, x, y, 0xFFFFFFFF); // white for empty space
+			row++;
 		}
-		i++;
+		col++;
 	}
 }
+
+#define PLAYER_SIZE 5
 
 void	player_render(t_game *game, t_player *player)
 {
 	int	i;
 	int	j;
+	int	start_x = player->x - PLAYER_SIZE;
+	int	end_x   = player->x + PLAYER_SIZE;
+	int	start_y = player->y - PLAYER_SIZE;
+	int	end_y   = player->y + PLAYER_SIZE;
 
-	printf("player.x %f; player.y %f\n", player->x, player->y);
-	i = player->x - 10;
-	while (i < player->x + 10)
+	for (i = start_x; i <= end_x; i++)
 	{
-		j = player->y - 10;
-		while (j < player->y + 10)
+		for (j = start_y; j <= end_y; j++)
 		{
-			image_draw_pixel(game->frame, i, j, 0xFFFF00A0);
-			j++;
+			if (i >= 0 && i < game->map.width * CUB3D_TILE_SIZE &&
+			    j >= 0 && j < game->map.height * CUB3D_TILE_SIZE)
+			{
+				image_draw_pixel(game->frame, i, j, 0xFFFFA500); // pink player
+			}
 		}
-		i++;
 	}
 }
 
-void	ray_render(t_game *game, t_ray *ray)
+void	rays_render(t_game *game)
 {
-	int	x[2], y[2];
+	int		i;
+	double	dx;
+	double	dy;
+	double	x;
+	double	y;
+	double	steps;
 
-	x[0] = game->player.x;
-	x[1] = ray->hit_x;
-	y[0] = game->player.y;
-	y[1] = ray->hit_y;
-	image_draw_line(game->frame, x, y, 0xFFFF0000);
+	i = 0;
+	while (i < CUB3D_NUM_RAYS)
+	{
+		dx = game->rays[i].hit_x - game->player.x;
+		dy = game->rays[i].hit_y - game->player.y;
+
+		steps = fmax(fabs(dx), fabs(dy));
+		dx /= steps;
+		dy /= steps;
+
+		x = game->player.x;
+		y = game->player.y;
+
+		while (steps-- > 0)
+		{
+			image_draw_pixel(game->frame, (int)x, (int)y, 0xFF0000FF);
+			x += dx;
+			y += dy;
+		}
+		i++;
+	}
 }

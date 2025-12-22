@@ -1,1 +1,1 @@
-# MiniRt
+# Cub3d
