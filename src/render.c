@@ -18,6 +18,30 @@
 #include "utils.h"
 #include <stdio.h>
 
+/*draw ceiling + floor*/
+
+static void render_floor_ceiling(t_game *game)
+{
+	int mid;
+	int x;
+	int ceil_y[2];
+	int floor_y[2];
+
+	mid = CUB3D_WINDOW_WIDTH /2;
+	ceil_y[0] = 0;
+	ceil_y[1] = mid;
+	floor_y[0] = mid;
+	floor_y[1] =  CUB3D_WINDOW_WIDTH ;
+
+	 x = 0;
+	 while(x < CUB3D_WINDOW_WIDTH)
+	{
+		image_draw_vline(game->frame , x , ceil_y,game->ceiling_color);
+		image_draw_vline(game->frame , x , floor_y,game->floor_color);
+		x++;
+	} 
+}
+
 void	game_update(t_game *game, long delta_time)
 {
 	player_update(game, (double)delta_time);
@@ -47,9 +71,10 @@ int	game_loop(void *data)
 void	game_render(t_game *game)
 {
 	window_clear_image(game->screen);
-	map_render(game, &game->map);
-	player_render(game, &game->player);
-	rays_render(game);
+	render_floor_ceiling(game);
+	//map_render(game, &game->map);
+	//player_render(game, &game->player);
+	//rays_render(game);
 	window_display_image(game->screen, game->frame);
 }
 

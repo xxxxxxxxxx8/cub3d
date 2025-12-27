@@ -37,6 +37,8 @@ int	game_init(t_parser_data *p_data, t_game *game)
 		return (GAME_ERR_MAP);
 	if (player_init(p_data, &game->player) != 0)
 		return (GAME_ERR_PLAYER);
+	game->floor_color = 0xFF000000 | p_data->flor.rgb;
+	game->ceiling_color = 0xFF000000 | p_data->ceiling.rgb;
 	game->screen = arena_alloc(&game->arena, sizeof(t_window));
 	if (window_init(game->screen) != 0)
 		return (GAME_ERR_WINDOW);
@@ -86,4 +88,3 @@ int	image_init(t_window *w, t_image *img)
 	img->width = CUB3D_WINDOW_WIDTH;
 	return (image_create(w, img));
 }
-

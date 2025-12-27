@@ -64,7 +64,10 @@ OBJ_FILES := $(addprefix $(BUILD_DIR)/, $(notdir $(OBJS)))
 
 # Compiler/flags
 CC      := cc
-CFLAGS  := -g $(INCS)
+CFLAGS  := -g -std=gnu11 $(INCS)
+# GCC 15+ defaults to C23; MLX uses legacy prototypes that need C11.
+MLX_INC ?= /usr/include
+MLX_CFLAGS := -O3 -I$(MLX_INC) -std=gnu11
 
 # Frameworks/Extra libs for MLX (Linux/Mac)
 MLX_FLAGS_MAC   := -L$(MLX_DIR) -lmlx -framework OpenGL -framework AppKit
@@ -105,16 +108,16 @@ $(LIBFT):
 	$(MAKE) -C $(LIBFT_DIR)
 
 $(MLX):
-	$(MAKE) -C $(MLX_DIR)
+	$(MAKE) -C $(MLX_DIR) -f Makefile.mk INC=$(MLX_INC) CFLAGS="$(MLX_CFLAGS)"
 
 clean:
 	$(MAKE) -C $(LIBFT_DIR) clean
-	$(MAKE) -C $(MLX_DIR) clean
+	$(MAKE) -C $(MLX_DIR) -f Makefile.mk clean
 	rm -rf $(BUILD_DIR)
 
 fclean: clean
 	$(MAKE) -C $(LIBFT_DIR) fclean
-	$(MAKE) -C $(MLX_DIR) clean
+	$(MAKE) -C $(MLX_DIR) -f Makefile.mk clean
 	rm -f $(NAME)
 
 re: fclean all
