@@ -21,7 +21,7 @@
 #define CUB3D_MAX_TEXTURES 4
 #define CUB3D_WINDOW_TITLE "*cub3d*"
 #define CUB3D_TILE_SIZE 32
-#define CUB3D_NUM_ROWS 11
+#define CUB3D_NUM_ROWS 12
 #define CUB3D_NUM_COLS 15
 #define CUB3D_WALL_STRIP_WIDTH 4
 #define CUB3D_FOV_ANGLE (60 * (PI / 180)) // radian

@@ -9,3 +9,9 @@
 # switch from 2D to 3D
 - code a function that draws walls, floor and ceilling using colors
 ## status: undone
+
+
+
+#case
+parsig ->01
+parsig->space after direction 
