@@ -27,11 +27,11 @@ static void render_floor_ceiling(t_game *game)
 	int ceil_y[2];
 	int floor_y[2];
 
-	mid = CUB3D_WINDOW_WIDTH /2;
+	mid = CUB3D_WINDOW_HEIGHT /2;
 	ceil_y[0] = 0;
 	ceil_y[1] = mid;
 	floor_y[0] = mid;
-	floor_y[1] =  CUB3D_WINDOW_WIDTH ;
+	floor_y[1] =  CUB3D_WINDOW_HEIGHT ;
 
 	 x = 0;
 	 while(x < CUB3D_WINDOW_WIDTH)
