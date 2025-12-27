@@ -23,7 +23,7 @@
 #define CUB3D_TILE_SIZE 32
 #define CUB3D_NUM_ROWS 12
 #define CUB3D_NUM_COLS 15
-#define CUB3D_WALL_STRIP_WIDTH 4
+#define CUB3D_WALL_STRIP_WIDTH 1
 #define CUB3D_FOV_ANGLE (60 * (PI / 180)) // radian
 #define CUB3D_WINDOW_HEIGHT (CUB3D_TILE_SIZE * CUB3D_NUM_ROWS)
 #define CUB3D_WINDOW_WIDTH (CUB3D_TILE_SIZE * CUB3D_NUM_COLS)
@@ -70,9 +70,9 @@ enum {
 
 typedef struct s_ray {
   double ray_angle;
-  int hit_x;
-  int hit_y;
-  int distance;
+  double hit_x;
+  double hit_y;
+  double distance;
   int dir_up;
   int dir_down;
   int dir_right;

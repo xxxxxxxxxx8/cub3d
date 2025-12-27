@@ -41,11 +41,12 @@ int	map_wall_at(t_map *map, int x, int y)
 	int	x_idx;
 	int	y_idx;
 
-	if (x < 0 || x >= CUB3D_WINDOW_WIDTH || y < 0 || y >= CUB3D_WINDOW_HEIGHT)
-		return (0);
+	if (x < 0 || x >= map->width * CUB3D_TILE_SIZE
+		|| y < 0 || y >= map->height * CUB3D_TILE_SIZE)
+		return (1);
 	x_idx = floor((double)x / CUB3D_TILE_SIZE);
 	y_idx = floor((double)y / CUB3D_TILE_SIZE);
-	// if (x_idx < 0 || x_idx >= CUB3D_NUM_COLS || y_idx < 0 || y_idx >= CUB3D_NUM_ROWS)
-	// 	return (0);
+	 if (x_idx < 0 || x_idx >= CUB3D_NUM_COLS || y_idx < 0 || y_idx >= CUB3D_NUM_ROWS)
+	 	return (0);
 	return (map->grid[y_idx][x_idx] == '1');
 }

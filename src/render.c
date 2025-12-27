@@ -49,7 +49,7 @@ If proj is smaller → walls appear “zoomed out”
 */
 static double get_proj_plane(void)
 {
-	return (CUB3D_WINDOW_WIDTH / 2) / tan(CUB3D_FOV_ANGLE / 2);
+	return (CUB3D_WINDOW_WIDTH / 2.0) / tan(CUB3D_FOV_ANGLE / 2.0);
 }
 /*keep value inside screan*/
 static int clamp(int v , int min , int max)
@@ -71,13 +71,17 @@ static double get_corrected_dist(t_game *game , t_ray *ray)
 
 static void get_wall_bounds(double dist , double proj , int *top , int *bottom , double *wall_h)
 {
+	if(dist < 0.0001)
+		dist = 0.0001;
 	*wall_h = (CUB3D_TILE_SIZE / dist) * proj;
 
-	*top = (int)(CUB3D_WINDOW_HEIGHT / 2 - *wall_h / 2);
-	*bottom = (int)(CUB3D_WINDOW_HEIGHT / 2 +  *wall_h / 2);
+	*top = (int)(CUB3D_WINDOW_HEIGHT / 2.0 - *wall_h / 2.0);
+	*bottom = (int)(CUB3D_WINDOW_HEIGHT / 2.0 + *wall_h / 2.0);
 
 	*top = clamp(*top, 0, CUB3D_WINDOW_HEIGHT);
 	*bottom = clamp(*bottom, 0, CUB3D_WINDOW_HEIGHT);
+	if (*bottom <= *top)
+		*bottom = *top + 1;
 
 }
 
@@ -117,21 +121,29 @@ static t_texture *pick_wall_texture(t_game *game , t_ray *ray)
 }
 
 /*flip texter and find offset*/
-static int get_wall_tex_x(t_texture *tex , t_ray *ray)
+static int get_wall_tex_x(t_texture *tex, t_ray *ray)
 {
+	int offset;
 	int tex_x;
-	if(ray->v_hit)
-		tex_x = (int)ray->hit_y % tex->width;
+
+	if (ray->v_hit)
+		offset = (int)ray->hit_y;
 	else
-		tex_x = (int)ray->hit_x % tex->width;
-	if(tex_x < 0)
-		tex_x += tex->width;
+		offset = (int)ray->hit_x;
+
+	offset = offset % CUB3D_TILE_SIZE;
+	if (offset < 0)
+		offset += CUB3D_TILE_SIZE;
+
+	tex_x = offset * tex->width / CUB3D_TILE_SIZE;
+
 	if (ray->v_hit && ray->dir_left)
 		tex_x = tex->width - 1 - tex_x;
 	if (!ray->v_hit && ray->dir_up)
 		tex_x = tex->width - 1 - tex_x;
-	return(tex_x);
+	return tex_x;
 }
+
 /*draw one texterd coulmn*/
 static void draw_textured_column(t_game *game, t_texture *tex, int x,
 		int top, int bottom, int tex_x, double wall_h)

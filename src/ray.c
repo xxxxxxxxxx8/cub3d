@@ -16,7 +16,7 @@
 #include "utils.h"
 #include <float.h>
 
-static double	calc_distance(t_player *p, int x, int y);
+static double	calc_distance(t_player *p, double x, double y);
 
 void	ray_init(t_game *game, t_ray *ray, double ray_angle)
 {
@@ -30,18 +30,18 @@ void	ray_init(t_game *game, t_ray *ray, double ray_angle)
 
 void	ray_cast(t_game *game, t_ray *ray)
 {
-	int	yintercept;
-	int	xintercept;
+	double	yintercept;
+	double	xintercept;
 	double	ystep;
 	double	xstep;
-	int	ynext;
-	int	xnext;
+	double	ynext;
+	double	xnext;
 	int	h_hit = 0;
 	int	v_hit = 0;
-	int	h_hit_y = 0;
-	int	h_hit_x = 0;
-	int	v_hit_y = 0;
-	int	v_hit_x = 0;
+	double	h_hit_y = 0.0;
+	double	h_hit_x = 0.0;
+	double	v_hit_y = 0.0;
+	double	v_hit_x = 0.0;
 	int	check_y;
 	int	check_x;
 
@@ -63,8 +63,8 @@ void	ray_cast(t_game *game, t_ray *ray)
 	while (ynext >= 0 && ynext < game->map.height * CUB3D_TILE_SIZE
 			&& xnext >= 0 && xnext < game->map.width * CUB3D_TILE_SIZE)
 	{
-		check_y = ynext + (ray->dir_up ? -1 : 0);
-		if (map_wall_at(&game->map, xnext, check_y))
+		check_y = (int)(ynext + (ray->dir_up ? -1 : 0));
+		if (map_wall_at(&game->map, (int)xnext, check_y))
 		{
 			h_hit = 1;
 			h_hit_y = ynext;
@@ -94,8 +94,8 @@ void	ray_cast(t_game *game, t_ray *ray)
 	while (ynext >= 0 && ynext <  game->map.height * CUB3D_TILE_SIZE
 			&& xnext >= 0 && xnext < game->map.width * CUB3D_TILE_SIZE)
 	{
-		check_x = xnext + (ray->dir_left ? -1 : 0);
-		if (map_wall_at(&game->map, check_x, ynext))
+		check_x = (int)(xnext + (ray->dir_left ? -1 : 0));
+		if (map_wall_at(&game->map, check_x, (int)ynext))
 		{
 			v_hit = 1;
 			v_hit_y = ynext;
@@ -139,7 +139,7 @@ void	cast_all_rays(t_game *game)
 	}
 }
 
-static double	calc_distance(t_player *p, int x, int y)
+static double	calc_distance(t_player *p, double x, double y)
 {
 	double	distance;
 
