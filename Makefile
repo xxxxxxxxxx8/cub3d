@@ -19,9 +19,9 @@ GRAPHICS_DIR:= src/graphics
 PARSER_DIR  := src/parser
 BUILD_DIR   := build
 LIBFT_DIR   := libft
-MLX_DIR     := mlx
+MLX_DIR     := /usr/include/minilibx-linux/
 
-# Source files (add/remove as needed)
+# Source files
 SRCS := \
 $(ARENA_DIR)/arena_init.c \
 $(ARENA_DIR)/arena_mem.c \
@@ -64,30 +64,15 @@ OBJ_FILES := $(addprefix $(BUILD_DIR)/, $(notdir $(OBJS)))
 
 # Compiler/flags
 CC      := cc
-CFLAGS  := -g -std=gnu11 $(INCS)
-# GCC 15+ defaults to C23; MLX uses legacy prototypes that need C11.
-MLX_INC ?= /usr/include
-MLX_CFLAGS := -O3 -I$(MLX_INC) -std=gnu11
-
-# Frameworks/Extra libs for MLX (Linux/Mac)
-MLX_FLAGS_MAC   := -L$(MLX_DIR) -lmlx -framework OpenGL -framework AppKit
-MLX_FLAGS_LINUX := -L$(MLX_DIR) -lmlx -lXext -lX11 -lm
-
-# Choose MLX flags automatically (default: Mac)
-MLX_FLAGS := $(MLX_FLAGS_MAC)
-
-# If you want to auto-detect OS, uncomment below:
-UNAME_S := $(shell uname -s)
-ifeq ($(UNAME_S),Linux)
-    MLX_FLAGS := $(MLX_FLAGS_LINUX)
-endif
+CFLAGS  := -g -Wall -Werror -Wextra $(INCS)
+LDFLAGS := -L$(LIBFT_DIR) -lft -L$(MLX_DIR) -lmlx -lXext -lX11 -lm
 
 .PHONY: all clean fclean re libft mlx
 
 all: $(NAME)
 
-$(NAME): $(BUILD_DIR) $(LIBFT) $(MLX) $(OBJ_FILES)
-	$(CC) $(CFLAGS) $(OBJ_FILES) $(LIBFT) $(MLX_FLAGS) -o $(NAME)
+$(NAME): $(BUILD_DIR) $(LIBFT) $(OBJ_FILES)
+	$(CC) $(OBJ_FILES) $(LDFLAGS) -o $(NAME)
 
 $(BUILD_DIR):
 	mkdir -p $(BUILD_DIR)
@@ -107,17 +92,12 @@ $(BUILD_DIR)/%.o: $(SRC_DIR)/%.c
 $(LIBFT):
 	$(MAKE) -C $(LIBFT_DIR)
 
-$(MLX):
-	$(MAKE) -C $(MLX_DIR) -f Makefile.mk INC=$(MLX_INC) CFLAGS="$(MLX_CFLAGS)"
-
 clean:
 	$(MAKE) -C $(LIBFT_DIR) clean
-	$(MAKE) -C $(MLX_DIR) -f Makefile.mk clean
 	rm -rf $(BUILD_DIR)
 
 fclean: clean
 	$(MAKE) -C $(LIBFT_DIR) fclean
-	$(MAKE) -C $(MLX_DIR) -f Makefile.mk clean
 	rm -f $(NAME)
 
 re: fclean all

@@ -20,6 +20,7 @@ static double	calc_distance(t_player *p, double x, double y);
 
 void	ray_init(t_game *game, t_ray *ray, double ray_angle)
 {
+	(void)game;
 	ft_memset(ray, 0, sizeof(t_ray));
 	ray->ray_angle = normalize_angle(ray_angle);
 	ray->dir_down = sin(ray_angle) > 0;

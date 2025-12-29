@@ -31,7 +31,7 @@ static void render_floor_ceiling(t_game *game)
 	ceil_y[0] = 0;
 	ceil_y[1] = mid;
 	floor_y[0] = mid;
-	floor_y[1] =  CUB3D_WINDOW_HEIGHT ;
+	floor_y[1] = CUB3D_WINDOW_HEIGHT ;
 
 	 x = 0;
 	 while(x < CUB3D_WINDOW_WIDTH)
@@ -85,23 +85,6 @@ static void get_wall_bounds(double dist , double proj , int *top , int *bottom ,
 
 }
 
-/*draw one virtical strip*/
-static void draw_wall_strip(t_game *game, int x_start, int y0, int y1, int color)
-{
-	int x;
-	int y[2];
-
-	y[0] = y0;
-	y[1] = y1;
-	x = x_start;
-	while (x < x_start + CUB3D_WALL_STRIP_WIDTH && x < CUB3D_WINDOW_WIDTH)
-	{
-		image_draw_vline(game->frame, x, y, color);
-		x++;
-	}
-}
-////////////////texter///////////////////////
-/*stup diraction u need */
 static t_texture *pick_wall_texture(t_game *game , t_ray *ray)
 {
 	if(ray->v_hit)
@@ -169,7 +152,7 @@ static void draw_textured_column(t_game *game, t_texture *tex, int x,
 		y++;
 	}
 }
-/*draw striop (width)*/
+
 static void draw_wall_strip_textured(t_game *game, t_ray *ray, int x_start,
 		int top, int bottom, double wall_h)
 {
@@ -190,8 +173,7 @@ static void draw_wall_strip_textured(t_game *game, t_ray *ray, int x_start,
 		x++;
 	}
 }
-///////////////////////////////////////
-/*fake 3d*/
+
 static void render_walls_3d(t_game *game)
 {
 	int i ;
@@ -205,21 +187,14 @@ static void render_walls_3d(t_game *game)
 		double dist = get_corrected_dist(game,ray);
 		int top;
 		int bottom;
-		int color;
 		double wall_h;
 		int x;
 		get_wall_bounds(dist,proj,&top,&bottom,&wall_h);
-		//color = ray->v_hit ? 0xFF4ADE80 : 0xFF60A5FA; /* just colors */
 		x = i * CUB3D_WALL_STRIP_WIDTH;
-		//draw_wall_strip(game,x,top,bottom,color);	
 		draw_wall_strip_textured(game,ray,x,top,bottom,wall_h);
 		i++;
 	}
 }
-
-
-
-
 
 void	game_update(t_game *game, long delta_time)
 {
@@ -252,90 +227,5 @@ void	game_render(t_game *game)
 	window_clear_image(game->screen);
 	render_floor_ceiling(game);
 	render_walls_3d(game);
-	//map_render(game, &game->map);
-	//player_render(game, &game->player);
-	//rays_render(game);
 	window_display_image(game->screen, game->frame);
-}
-
-void	map_render(t_game *game, t_map *map)
-{
-	int	col;
-	int	row;
-	int	x;
-	int	y;
-
-	col = 0;
-	while (col < map->width)
-	{
-		row = 0;
-		while (row < map->height)
-		{
-			x = col * CUB3D_TILE_SIZE;
-			y = row * CUB3D_TILE_SIZE;
-
-			if (map_wall_at(map, x, y))
-				image_draw_tile(game->frame, x, y, 0xFF000000); // black for wall
-			else
-				image_draw_tile(game->frame, x, y, 0xFFFFFFFF); // white for empty space
-			row++;
-		}
-		col++;
-	}
-}
-
-#define PLAYER_SIZE 5
-
-void	player_render(t_game *game, t_player *player)
-{
-	int	i;
-	int	j;
-	int	start_x = player->x - PLAYER_SIZE;
-	int	end_x   = player->x + PLAYER_SIZE;
-	int	start_y = player->y - PLAYER_SIZE;
-	int	end_y   = player->y + PLAYER_SIZE;
-
-	for (i = start_x; i <= end_x; i++)
-	{
-		for (j = start_y; j <= end_y; j++)
-		{
-			if (i >= 0 && i < game->map.width * CUB3D_TILE_SIZE &&
-			    j >= 0 && j < game->map.height * CUB3D_TILE_SIZE)
-			{
-				image_draw_pixel(game->frame, i, j, 0xFFFFA500); // pink player
-			}
-		}
-	}
-}
-
-void	rays_render(t_game *game)
-{
-	int		i;
-	double	dx;
-	double	dy;
-	double	x;
-	double	y;
-	double	steps;
-
-	i = 0;
-	while (i < CUB3D_NUM_RAYS)
-	{
-		dx = game->rays[i].hit_x - game->player.x;
-		dy = game->rays[i].hit_y - game->player.y;
-
-		steps = fmax(fabs(dx), fabs(dy));
-		dx /= steps;
-		dy /= steps;
-
-		x = game->player.x;
-		y = game->player.y;
-
-		while (steps-- > 0)
-		{
-			image_draw_pixel(game->frame, (int)x, (int)y, 0xFF0000FF);
-			x += dx;
-			y += dy;
-		}
-		i++;
-	}
 }
