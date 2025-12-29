@@ -62,7 +62,7 @@ int	on_destroy(void *data)
 	t_game	*game;
 
 	game = (t_game *)data;
-	game->keys.exit = 0;
+	game->keys.exit = 1;
 	return (0);
 }
 
