@@ -13,8 +13,8 @@
 #ifndef GRAPHICS_TYPES
 #define GRAPHICS_TYPES
 
-#include "../../mlx/mlx.h"
 #include <X11/keysym.h>
+#include <minilibx-linux/mlx.h>
 
 typedef struct s_image {
   char *addr;
