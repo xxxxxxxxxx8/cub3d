@@ -12,6 +12,7 @@
 
 #include "texture.h"
 #include "graphics_types.h"
+#include <assert.h>
 
 int	texture_get_pixel(t_texture *tex, int x, int y)
 {
@@ -28,8 +29,9 @@ int	texture_get_pixel(t_texture *tex, int x, int y)
 
 void	texture_destroy(t_window *win, t_texture *tex)
 {
-	if (tex)
-		image_destroy(win, &tex->img);
+	if (!tex || !tex->img.img)
+		return ;
+	image_destroy(win, &tex->img);
 }
 
 int	texture_load_xpm(t_window *win, const char *path, t_texture *tex)

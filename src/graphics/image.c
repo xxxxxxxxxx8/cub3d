@@ -11,6 +11,7 @@
 /* ************************************************************************** */
 
 #include "image.h"
+#include <assert.h>
 #include <stdlib.h>
 
 int		image_create(t_window *w, t_image *img)
@@ -26,8 +27,11 @@ int		image_create(t_window *w, t_image *img)
 
 void	image_destroy(t_window *w, t_image *img)
 {
-	if (!w || !img)
-		return ;
+	assert(w != NULL);
+	assert(img != NULL);
+	assert(img->img != NULL);
+	// if (!w || !img)
+	// 	return ;
 	mlx_destroy_image(w->display, img->img);
 	img->img = (void *)0;
 }

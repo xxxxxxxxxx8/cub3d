@@ -110,7 +110,6 @@ typedef struct s_game {
   int ceiling_color;
   t_ray rays[CUB3D_NUM_RAYS];
   t_input keys;
-  int running;
 } t_game;
 
 #endif /* COMMON_H */
