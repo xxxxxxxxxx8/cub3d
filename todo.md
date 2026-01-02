@@ -8,10 +8,12 @@
 
 # switch from 2D to 3D
 - code a function that draws walls, floor and ceilling using colors
+## status: done
+
+# remove leaks from parsing
+- remove leaks from parsing when the ft_exit function is called
 ## status: undone
 
-
-
-#case
-parsig ->01
-parsig->space after direction 
+# norminette
+- fix norminette
+## status: undone

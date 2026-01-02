@@ -19,6 +19,7 @@ int	texture_get_pixel(t_texture *tex, int x, int y)
 	int		color;
 	char	*dst;
 
+	color = 0;
 	if (x >= 0 && x < tex->img.width && y >= 0 && y < tex->img.height)
 	{
 		dst = tex->img.addr + (y * tex->img.line_length + x * tex->img.bpp / 8);
