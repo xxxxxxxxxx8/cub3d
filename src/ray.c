@@ -106,8 +106,8 @@ void	ray_cast(t_game *game, t_ray *ray)
 		ynext += ystep;
 		xnext += xstep;
 	}
-	double h_dist = h_hit ? calc_distance(&game->player, h_hit_x, h_hit_y): DBL_MAX;
-	double v_dist = v_hit ? calc_distance(&game->player, v_hit_x, v_hit_y): DBL_MAX;
+	double h_dist = h_hit ? calc_distance(&game->player, h_hit_x, h_hit_y): INFINITY;
+	double v_dist = v_hit ? calc_distance(&game->player, v_hit_x, v_hit_y): INFINITY;
 	if (h_dist > v_dist)
 	{
 		ray->distance = v_dist;

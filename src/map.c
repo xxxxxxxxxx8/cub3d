@@ -46,7 +46,7 @@ int	map_wall_at(t_map *map, int x, int y)
 		return (1);
 	x_idx = floor((double)x / CUB3D_TILE_SIZE);
 	y_idx = floor((double)y / CUB3D_TILE_SIZE);
-	 if (x_idx < 0 || x_idx >= CUB3D_NUM_COLS || y_idx < 0 || y_idx >= CUB3D_NUM_ROWS)
+	 if (x_idx < 0 || x_idx >= map->width || y_idx < 0 || y_idx >= map->height)
 	 	return (0);
 	return (map->grid[y_idx][x_idx] == '1');
 }
