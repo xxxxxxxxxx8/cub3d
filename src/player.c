@@ -62,13 +62,6 @@ void	player_update(t_game *game, double delta_time)
 	dx = cos(p->angle) * mov_step - sin(p->angle) * strafe_step;
 	dy = sin(p->angle) * mov_step + cos(p->angle) * strafe_step;
 
-    // double length = sqrt(dx*dx + dy*dy);
-    // if (length > p->move_speed * delta_time)
-    // {
-    //     double scale = (p->move_speed * delta_time) / length;
-    //     dx *= scale;
-    //     dy *= scale;
-    // }
 	if (!map_wall_at(&game->map, p->x + dx, p->y))
 		p->x += dx;
 	if (!map_wall_at(&game->map, p->x, p->y + dy))
