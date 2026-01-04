@@ -6,16 +6,11 @@
 /*   By: ybouryal <ybouryal@student.1337.ma>        +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2025/08/24 15:39:38 by ybouryal          #+#    #+#             */
-/*   Updated: 2025/09/21 11:08:46 by ybouryal         ###   ########.fr       */
+/*   Updated: 2026/01/04 02:23:29 by ybouryal         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
 #include "window.h"
-
-#define ON_EXPOSE	12
-#define	ON_DESTROY	17
-#define ON_KEYDOWN	2
-#define ON_KEYUP	3
 
 int	window_create(t_window *w)
 {

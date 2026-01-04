@@ -13,10 +13,18 @@
 #ifndef HOOKS_H
 # define HOOKS_H
 
-# include "graphics/graphics_types.h"
-# include "graphics/window.h"
 # include "common.h"
-# include "render.h"
+
+typedef struct s_input
+{
+	int	forward;
+	int	backward;
+	int	strafe_left;
+	int	strafe_right;
+	int	turn_left;
+	int	turn_right;
+	int	exit;
+}	t_input;
 
 int	on_key_press(int key, void *data);
 

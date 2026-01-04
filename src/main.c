@@ -10,9 +10,7 @@
 /*                                                                            */
 /* ************************************************************************** */
 
-#include "arena/arena.h"
-#include "cub3d.h"
-#include "parser/parser.h"
+#include "common.h"
 #include "game.h"
 
 void	cleanup(t_game *game);
@@ -37,9 +35,8 @@ void	cleanup(t_game *game)
 {
 	int	i;
 
-	// if (!game)
-	// 	return ;
-	assert(game);
+	if (!game)
+		return ;
 	image_destroy(game->screen, game->frame);
 	i = 0;
 	while (i < 4)

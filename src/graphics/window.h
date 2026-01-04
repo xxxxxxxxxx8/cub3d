@@ -6,12 +6,17 @@
 /*   By: ybouryal <ybouryal@student.1337.ma>        +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2025/08/24 14:22:11 by ybouryal          #+#    #+#             */
-/*   Updated: 2025/09/21 11:08:28 by ybouryal         ###   ########.fr       */
+/*   Updated: 2026/01/04 02:23:20 by ybouryal         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
 #ifndef WINDOW_H
 #define WINDOW_H
+
+# define ON_EXPOSE	12
+# define	ON_DESTROY	17
+# define ON_KEYDOWN	2
+# define ON_KEYUP	3
 
 #include "graphics_types.h"
 

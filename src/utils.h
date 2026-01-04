@@ -11,13 +11,14 @@
 /* ************************************************************************** */
 
 #ifndef UTILS_H
-#define UTILS_H
+# define UTILS_H
 
-#include "common.h"
-#include "sys/time.h"
+# include "common.h"
 
-double normalize_angle(double angle);
+double	normalize_angle(double angle);
 
-long get_current_time_ms(void);
+long	get_current_time_ms(void);
+
+int	clamp(int v , int min , int max);
 
 #endif /* UTILS_H */

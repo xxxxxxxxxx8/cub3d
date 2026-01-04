@@ -16,7 +16,7 @@
 # include "graphics_types.h"
 # include "window.h"
 # include "image.h"
-
+# include "texture.h"
 
 void	*graphics_init(void);
 

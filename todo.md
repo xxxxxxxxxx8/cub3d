@@ -16,4 +16,48 @@
 
 # norminette
 - fix norminette
+## What's fixed
+hit.h: OK!
+hooks.c: OK!
+ray.h: OK!
+hooks.h: OK!
+map.c: OK!
+player.c: OK!
+main.c: OK!
+settings.h: OK!
+player.h: OK!
+ray.c: OK!
+game.h: OK!
+settings.c: OK!
+game.c: OK!
+map.h: OK!
+parser/parser.c: OK!
+graphics/image.h: OK!
+graphics/graphics.c: OK!
+graphics/texture.h: OK!
+graphics/graphics.h: OK!
+graphics/graphics_types.h: OK!
+## What to fix
+render.h: Error!
+draw.c: Error!
+utils.h: Error!
+common.h: Error!
+render.c: Error!
+draw.h: Error!
+hit.c: Error!
+utils.c: Error!
+arena/arena.h: Error!
+arena/arena_init.c: Error!
+arena/arena_state.c: Error!
+arena/arena_mem.c: Error!
+parser/parse_args.c: Error!
+parser/parse_texture.c: Error!
+parser/parse_map.c: Error!
+parser/validate_map.c: Error!
+parser/parse_color.c: Error!
+parser/parser.h: Error!
+graphics/texture.c: Error!
+graphics/window.c: Error!
+graphics/image.c: Error!
+graphics/window.h: Error!
 ## status: undone

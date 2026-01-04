@@ -10,14 +10,15 @@
 /*                                                                            */
 /* ************************************************************************** */
 
-
-
 #ifndef PARSER_H
 # define PARSER_H
 
-# include "../common.h"
-
 # define ARENA_ALLOC_SIZE 64
+
+# include "../arena/arena.h"
+# include "../../libft/libft.h"
+
+# include <fcntl.h>
 
 typedef struct s_pplayer
 {

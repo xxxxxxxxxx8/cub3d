@@ -12,6 +12,7 @@
 
 #include "hooks.h"
 #include "render.h"
+#include "game.h"
 
 int	on_key_press(int key, void *data)
 {
@@ -74,7 +75,7 @@ int	on_expose(void *data)
 
 int	set_hooks(t_game *game)
 {
-	t_event_handlers h;
+	t_event_handlers	h;
 
 	h.on_destroy = on_destroy;
 	h.on_expose = on_expose;

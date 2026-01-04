@@ -1,27 +1,29 @@
 /* ************************************************************************** */
 /*                                                                            */
 /*                                                        :::      ::::::::   */
-/*   cub3d.h                                            :+:      :+:    :+:   */
+/*   hit.h                                              :+:      :+:    :+:   */
 /*                                                    +:+ +:+         +:+     */
 /*   By: ybouryal <ybouryal@student.1337.ma>        +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
-/*   Created: 2025/08/24 11:31:29 by ybouryal          #+#    #+#             */
-/*   Updated: 2025/12/18 16:01:50 by ybouryal         ###   ########.fr       */
+/*   Created: 2026/01/03 19:09:10 by ybouryal          #+#    #+#             */
+/*   Updated: 2026/01/03 19:33:21 by ybouryal         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
-#ifndef CUB3D_H
-#define CUB3D_H
+#ifndef HIT_H
+# define HIT_H
 
-# include "arena/arena.h"
-# include "graphics/window.h"
-# include "graphics/image.h"
-# include "graphics/graphics.h"
-# include "graphics/texture.h"
-# include "parser/parser.h"
-# include "map.h"
-# include "player.h"
+# include "common.h"
+# include "ray.h"
 
+typedef struct s_hit
+{
+	double	x;
+	double	y;
+	double	dist;
+	int		found;
+}	t_hit;
 
+void	ray_cast(t_game *game, t_ray *ray);
 
-#endif /* CUB3D_H */
+#endif /* HIT_H */

@@ -24,9 +24,8 @@ void	*graphics_init(void)
 
 void	graphics_destroy(void *display)
 {
-	// if (!display)
-	// 	return ;
-	assert(display);
+	if (!display)
+		return ;
 	mlx_destroy_display(display);
 	free(display);
 }

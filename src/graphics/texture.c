@@ -6,13 +6,12 @@
 /*   By: ybouryal <ybouryal@student.1337.ma>        +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2025/09/20 23:38:12 by ybouryal          #+#    #+#             */
-/*   Updated: 2025/09/21 10:33:48 by ybouryal         ###   ########.fr       */
+/*   Updated: 2026/01/04 02:22:40 by ybouryal         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
 #include "texture.h"
 #include "graphics_types.h"
-#include <assert.h>
 
 int	texture_get_pixel(t_texture *tex, int x, int y)
 {
@@ -20,6 +19,8 @@ int	texture_get_pixel(t_texture *tex, int x, int y)
 	char	*dst;
 
 	color = 0;
+	if (!tex)
+		return (1);
 	if (x >= 0 && x < tex->img.width && y >= 0 && y < tex->img.height)
 	{
 		dst = tex->img.addr + (y * tex->img.line_length + x * tex->img.bpp / 8);
@@ -30,13 +31,15 @@ int	texture_get_pixel(t_texture *tex, int x, int y)
 
 void	texture_destroy(t_window *win, t_texture *tex)
 {
-	if (!tex || !tex->img.img)
+	if (!win || !tex || !tex->img.img)
 		return ;
 	image_destroy(win, &tex->img);
 }
 
 int	texture_load_xpm(t_window *win, const char *path, t_texture *tex)
 {
+	if (!win || !tex || !path)
+		return (1);
 	tex->img.img = mlx_xpm_file_to_image(win->display, (char *)path,
 									&tex->img.width, &tex->img.height);
 	if (!tex->img.img)

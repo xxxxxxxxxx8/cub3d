@@ -6,12 +6,11 @@
 /*   By: ybouryal <ybouryal@student.1337.ma>        +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2025/08/24 16:04:55 by ybouryal          #+#    #+#             */
-/*   Updated: 2025/09/21 10:42:30 by ybouryal         ###   ########.fr       */
+/*   Updated: 2026/01/04 02:20:52 by ybouryal         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
 #include "image.h"
-#include <assert.h>
 #include <stdlib.h>
 
 int		image_create(t_window *w, t_image *img)
@@ -27,11 +26,8 @@ int		image_create(t_window *w, t_image *img)
 
 void	image_destroy(t_window *w, t_image *img)
 {
-	assert(w != NULL);
-	assert(img != NULL);
-	assert(img->img != NULL);
-	// if (!w || !img)
-	// 	return ;
+	if (!w || !img || !img->img)
+		return ;
 	mlx_destroy_image(w->display, img->img);
 	img->img = (void *)0;
 }
@@ -41,6 +37,8 @@ void	image_clear(t_image *img, int color)
 	int	i;
 	int	j;
 
+	if (!img)
+		return ;
 	j = 0;
 	while (j < img->height)
 	{
@@ -57,6 +55,8 @@ void	image_draw_pixel(t_image *img, int x, int y, int color)
 {
 	char	*dst;
 
+	if (!img)
+		return ;
 	if (x >= 0 && x < img->width && y >= 0 && y < img->height)
 	{
 		dst = img->addr + (y * img->line_length + x * (img->bpp / 8));

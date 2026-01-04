@@ -14,23 +14,21 @@
 #define RENDER_H
 
 #include "game.h"
-#include "graphics/image.h"
-#include "graphics/window.h"
 #include "player.h"
 #include "ray.h"
 
-void game_update(t_game *game, long delta_time);
+void	game_update(t_game *game, long delta_time);
 
-void game_render(t_game *game);
+void	game_render(t_game *game);
 
-int game_loop(void *data);
+int		game_loop(void *data);
 
-void map_render(t_game *game, t_map *map);
+void	map_render(t_game *game, t_map *map);
 
-void rays_render(t_game *game);
+void	rays_render(t_game *game);
 
-void player_render(t_game *game, t_player *player);
+void	player_render(t_game *game, t_player *player);
 
-void ray_cast(t_game *game, t_ray *ray);
+void	ray_cast(t_game *game, t_ray *ray);
 
 #endif /* RENDER_H */
