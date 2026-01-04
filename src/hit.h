@@ -6,7 +6,7 @@
 /*   By: ybouryal <ybouryal@student.1337.ma>        +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/01/03 19:09:10 by ybouryal          #+#    #+#             */
-/*   Updated: 2026/01/03 19:33:21 by ybouryal         ###   ########.fr       */
+/*   Updated: 2026/01/04 15:57:55 by ybouryal         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -15,6 +15,7 @@
 
 # include "common.h"
 # include "ray.h"
+# include "player.h"
 
 typedef struct s_hit
 {
@@ -25,5 +26,11 @@ typedef struct s_hit
 }	t_hit;
 
 void	ray_cast(t_game *game, t_ray *ray);
+
+double	calc_distance(t_player *p, double x, double y);
+
+void	hit_distance(t_player *p, t_hit *h_hit, t_hit *v_hit);
+
+int		check_hit(t_game *game, double x, double y, t_hit *hit);
 
 #endif /* HIT_H */

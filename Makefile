@@ -48,6 +48,7 @@ $(SRC_DIR)/main.c \
 $(SRC_DIR)/hooks.c \
 $(SRC_DIR)/ray.c \
 $(SRC_DIR)/hit.c \
+$(SRC_DIR)/hit_utils.c \
 $(SRC_DIR)/settings.c \
 $(SRC_DIR)/draw.c \
 $(SRC_DIR)/utils.c
