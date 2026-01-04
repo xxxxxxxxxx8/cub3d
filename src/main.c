@@ -24,7 +24,7 @@ int	main(int ac, char **av)
 	ft_memset(&p_data, 0, sizeof(t_parser_data));
 	parse(ac, av, &p_data);
 	if (game_init(&p_data, &game) != GAME_OK)
-		return (cleanup(&game), 1);
+		return (cleanup(&game), arena_destroy(&p_data.arena), 1);
 	game_run(&game);
 	cleanup(&game);
 	arena_destroy(&p_data.arena);
