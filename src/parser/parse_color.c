@@ -5,103 +5,95 @@
 /*                                                    +:+ +:+         +:+     */
 /*   By: 0xC1ph3rX <marvin@42.fr>                   +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
-/*   Created: 2025/12/08 15:47:58 by 0xC1ph3rX         #+#    #+#             */
-/*   Updated: 2025/12/08 15:48:17 by 0xC1ph3rX        ###   ########.fr       */
+/*   Created: 2026/01/04 08:23:03 by 0xC1ph3rX         #+#    #+#             */
+/*   Updated: 2026/01/04 08:23:03 by 0xC1ph3rX        ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
 #include "parser.h"
 
-void set_color(t_parser_data *data, char type, int r, int g, int b)
+static void	set_color(t_parser_data *data, char type, t_rgb rgb)
 {
-	t_pcolor *color;
+	t_pcolor	*color;
 
-	if(type == 'F')
-		color = &data->flor;
-	else
-		color = &data->ceiling;
+	color = get_color_target(data, type);
 	if (color->r != -1)
-			ft_error("Duplicate floor color");
-	color->r = r;
-	color->g = g;
-	color->b = b;
-	color->rgb = (r << 16) | (g << 8) | b; }
-
-void parse_rgb_value(char **p, int *value)
-{
-	char *start;
-	int len;
-	
-	while (**p && **p == ' ') (*p)++;
-	if (!ft_isdigit(**p))
-		ft_error("RGB values must be digits");
-	
-	start = *p;
-	len = 0;
-	while (ft_isdigit(start[len]))
-		len++;
-	if (len > 3)
-		ft_error("RGB values must be between 0 and 255");
-	*value = ft_atoi(start);
-	
-	if (*value < 0 || *value > 255)
-		ft_error("RGB values must be between 0 and 255");
-	
-	while (**p && ft_isdigit(**p))
-		(*p)++;
-	while (**p && **p == ' ')
-		(*p)++;
-}
-
-void check_commas(char *str) {
-	int comma;
-
-	comma = 0;
-	while (*str && (*str == ' ' || *str == '\n'))
-		str++;
-	while (*str && *str != '\n')
 	{
-		if (*str == ',')
-			comma++;
-		str++;
+		if (type == 'F')
+			ft_error(data, "Duplicate floor color");
+		else
+			ft_error(data, "Duplicate ceiling color");
 	}
-	if (comma != 2)
-		ft_error("RGB must have two commas");
+	color->r = rgb.r;
+	color->g = rgb.g;
+	color->b = rgb.b;
+	color->rgb = (rgb.r << 16) | (rgb.g << 8) | rgb.b;
 }
 
-void get_rgb(char *p, int *r, int *g, int *b)
+static void	parse_rgb_value(t_parser_data *data, char **p, int *value)
 {
-	check_commas(p);
-	parse_rgb_value(&p, r);
+	int	val;
+
+	skip_ref(p);
+	if (!ft_isdigit(**p))
+		ft_error(data, "RGB values must be digits");
+	val = 0;
+	while (**p && ft_isdigit(**p))
+	{
+		val = (val * 10) + (**p - '0');
+		if (val > 255)
+			ft_error(data, "RGB values must be between 0 and 255");
+		(*p)++;
+	}
+	*value = val;
+	skip_ref(p);
+}
+
+static void	parse_rgb_values(t_parser_data *data, char *line, t_rgb *rgb)
+{
+	char	*p;
+
+	p = line;
+	parse_rgb_value(data, &p, &rgb->r);
 	if (*p != ',')
-		ft_error("RGB values must be separated by commas");
+		ft_error(data, "RGB must use commas");
 	p++;
-	parse_rgb_value(&p, g);
+	parse_rgb_value(data, &p, &rgb->g);
 	if (*p != ',')
-		ft_error("RGB values must be separated by commas");
+		ft_error(data, "RGB must use commas");
 	p++;
-	parse_rgb_value(&p, b);
-	while (*p && *p == ' ')
+	parse_rgb_value(data, &p, &rgb->b);
+	while (*p && (*p == ' ' || *p == '\t'))
 		p++;
 	if (*p != '\0' && *p != '\n')
-		ft_error("Invalid characters after RGB values");
+		ft_error(data, "Invalid characters after RGB values");
 }
 
-int parse_color(char *line, t_parser_data *data)
+static int	parse_color_prefix(t_parser_data *data, char **p, char *type)
 {
-	char *str;
-	int r;
-	int g;
-	int b;
-	char type;
-
-	str = ws_sk(line);
-	if (*str != 'F' && *str != 'C')
+	skip_ref(p);
+	if (**p != 'F' && **p != 'C')
 		return (0);
-	type = *str;
-	str += 1;
-	str = ws_sk(str);
-	get_rgb(str, &r, &g, &b);
-	set_color(data, type, r, g, b);
+	*type = **p;
+	(*p)++;
+	if (**p != ' ' && **p != '\t')
+		ft_error(data, "Color must have at least one space after identifier");
+	skip_ref(p);
+	if (!ft_isdigit(**p))
+		ft_error(data, "Color values must start with a digit");
+	return (1);
+}
+
+int	parse_color(char *line, t_parser_data *data)
+{
+	char	*p;
+	char	type;
+	t_rgb	rgb;
+
+	p = line;
+	if (!parse_color_prefix(data, &p, &type))
+		return (0);
+	parse_rgb_values(data, p, &rgb);
+	set_color(data, type, rgb);
 	return (1);
 }

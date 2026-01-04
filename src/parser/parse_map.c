@@ -5,187 +5,91 @@
 /*                                                    +:+ +:+         +:+     */
 /*   By: 0xC1ph3rX <marvin@42.fr>                   +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
-/*   Created: 2025/12/08 15:48:04 by 0xC1ph3rX         #+#    #+#             */
-/*   Updated: 2025/12/08 15:48:15 by 0xC1ph3rX        ###   ########.fr       */
+/*   Created: 2026/01/04 08:23:04 by 0xC1ph3rX         #+#    #+#             */
+/*   Updated: 2026/01/04 08:23:04 by 0xC1ph3rX        ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
 #include "parser.h"
 
-void check_xpm(char *line)
+static int	handle_config_line(t_parser_data *data, char *line, int map_started)
 {
-    int len;
-    int fd;
-	char *path;
-
-	path = ws_sk(line);
-    len = ft_strlen(line);
-	while (len > 0 && (path[len - 1] == '\n' || path[len - 1] == ' '
-			|| path[len - 1] == '\t'))
-    {
-        line[len - 1] = '\0';
-        len--;
-    }
-    if (len < 5 || ft_strncmp(line + len - 4, ".xpm", 4) != 0)
-        ft_error("Texture must be .xpm");
-    fd = open(line, O_RDONLY);
-    if (fd < 0)
-        ft_error("Cannot open texture file");
-    close(fd);
-}
-
-int is_map_line(char *line)
-{
-	char *p;
-
-	p = ws_sk(line);
-	if (*p == '\0')
-		return (0);
-	while (*p && *p != '\n')
+	if (is_line_empty(line))
 	{
-		if (*p != '0' && *p != '1' && *p != 'N' && *p != 'S'
-			&& *p != 'E' && *p != 'W' && *p != ' ')
-			return (0);
-		p++;
+		if (map_started)
+			ft_error(data, "Empty line inside map");
+		free(line);
+		return (map_started);
 	}
+	if (parse_texture(line, data) || parse_color(line, data))
+	{
+		if (map_started)
+			ft_error(data, "Configuration line after map");
+		free(line);
+		return (map_started);
+	}
+	add_map_line(data, line);
 	return (1);
 }
 
-t_list *arena_lstnew(t_arena *arena, void *content)
+void	get_config(t_parser_data *data)
 {
-	t_list *node;
-	node = arena_alloc(arena, sizeof(t_list));
-	if (!node) return NULL;
-	node->content = content;
-	node->next = NULL;
-	return node;
+	char	*line;
+	int		map_started;
+
+	map_started = 0;
+	line = read_line(data);
+	while (line)
+	{
+		map_started = handle_config_line(data, line, map_started);
+		line = read_line(data);
+	}
+	if (!data->map_lines)
+		ft_error(data, "No map found");
 }
 
-static void copy_map_line(char *line , t_parser_data *data,int *count)
+static char	**alloc_map_rows(t_parser_data *data, int height)
 {
-	int len ;
-	t_list *new_node;
-	char *dup;
+	char	**map;
 
-	len = ft_strlen(line);
-	if(len > 0 && line[len - 1] == '\n')
-	{
-		line[len - 1] = '\0';
-		len--;
-	}
-	if( len > data->map_width)
-		data->map_width = len;
-	dup = arena_strdup(&data->arena, line);
-	if(!dup)
-		ft_error("Memory allocation failed");
-	new_node = arena_lstnew(&data->arena, dup);
-	if(!new_node)
-		ft_error("Memory allocation failed");
-	ft_lstadd_back(&data->map_lines , new_node);
-	(*count)++;
+	map = arena_alloc(&data->arena, sizeof(char *) * (height + 1));
+	if ((intptr_t)map <= 0)
+		ft_error(data, "Memory allocation failed");
+	map[height] = NULL;
+	return (map);
 }
 
-static void	process_line(char *line, t_parser_data *data,
-		int *map_state, int *count)
+static void	fill_map_rows(t_parser_data *data, char **map, int width)
 {
-	char	*p;
-
-	p = ws_sk(line);
-	if (*p == '\0')
-	{
-		if (*map_state == 1)
-			*map_state = 2;
-		return ;
-	}
-	if (*map_state == 2)
-		ft_error("Invalid map: empty line inside or after map");
-	if (*map_state == 0)
-	{
-		if (parse_texture(p, data) || parse_color(p, data))
-			return ;
-		else if (is_map_line(p))
-		{
-			*map_state = 1;
-			copy_map_line(p, data, count);
-		}
-		else
-			ft_error("Invalid character in config");
-	}
-	else if (*map_state == 1)
-	{
-		if (is_map_line(p))
-			copy_map_line(p, data, count);
-		else
-			ft_error("Invalid map content");
-	}
-}
-
-
-static void	convert_list_to_array(t_parser_data *data, int count)
-{
-	t_list	*tmp;
-	t_list	*next;
+	t_list	*node;
 	int		i;
 
-	data->map = arena_alloc(&data->arena, sizeof(char *) * (count + 1));
-	if (!data->map)
-		ft_error("Memory allocation failed");
-	tmp = data->map_lines;
+	node = data->map_lines;
 	i = 0;
-	while (tmp)
+	while (node)
 	{
-		data->map[i] = (char *)tmp->content;
-		next = tmp->next;
-		tmp = next;
+		map[i] = alloc_map_row(data, width);
+		ft_memcpy(map[i], node->content, ft_strlen((char *)node->content));
+		node = node->next;
 		i++;
 	}
-	data->map[i] = NULL;
+}
+
+void	pad_map(t_parser_data *data)
+{
+	char	**map;
+	int		height;
+	int		width;
+
+	height = ft_lstsize(data->map_lines);
+	if (height <= 0)
+		ft_error(data, "No map found");
+	width = get_map_width(data->map_lines);
+	data->map_height = height;
+	data->map_width = width;
+	map = alloc_map_rows(data, height);
+	fill_map_rows(data, map, width);
+	data->map = map;
+	ft_lstclear(&data->map_lines, free);
 	data->map_lines = NULL;
-}
-void get_config(char *file, t_parser_data *data)
-{
-	int fd;
-	char *line;
-	int map_state;
-	int count;
-
-	fd = open(file, O_RDONLY);
-	if (fd < 0)
-		ft_error("Cannot open file");
-	map_state = 0;
-	count = 0;
-	while ((line = get_next_line(fd)))
-	{
-		process_line(line, data, &map_state, &count);
-		free(line);
-	}
-	close(fd);
-	data->map_height = count;
-	if (count == 0)
-		ft_error("No map found in file");
-	convert_list_to_array(data, count);
-}
-
-void pad_map(t_parser_data *data)
-{
-	int		i;
-	int		len;
-	char	*row;
-
-	i = 0;
-	while (i < data->map_height)
-	{
-		len = ft_strlen(data->map[i]);
-		if (len < data->map_width)
-		{
-			row = arena_alloc(&data->arena, (data->map_width + 1) * sizeof(char));
-			if (!row)
-				ft_error("Memory allocation failed");
-			ft_memset(row, ' ', data->map_width);
-			ft_memcpy(row, data->map[i], len);
-			row[data->map_width] = '\0';
-			data->map[i] = row;
-		}
-		i++;
-	}
 }

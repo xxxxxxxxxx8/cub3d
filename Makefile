@@ -39,6 +39,9 @@ $(PARSER_DIR)/parse_color.c \
 $(PARSER_DIR)/parse_map.c \
 $(PARSER_DIR)/parser.c \
 $(PARSER_DIR)/parse_texture.c \
+$(PARSER_DIR)/utlis_map.c \
+$(PARSER_DIR)/utils_validate.c \
+$(PARSER_DIR)/utils_color.c \
 $(PARSER_DIR)/validate_map.c \
 $(SRC_DIR)/main.c \
 $(SRC_DIR)/hooks.c \

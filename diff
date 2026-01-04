@@ -1,0 +1,993 @@
+diff --git a/Makefile b/Makefile
+index e81d6c1..1f935f1 100644
+--- a/Makefile
++++ b/Makefile
+@@ -39,6 +39,9 @@ $(PARSER_DIR)/parse_color.c \
+ $(PARSER_DIR)/parse_map.c \
+ $(PARSER_DIR)/parser.c \
+ $(PARSER_DIR)/parse_texture.c \
++$(PARSER_DIR)/utlis_map.c \
++$(PARSER_DIR)/utils_validate.c \
++$(PARSER_DIR)/utils_color.c \
+ $(PARSER_DIR)/validate_map.c \
+ $(SRC_DIR)/main.c \
+ $(SRC_DIR)/hooks.c \
+diff --git a/src/parser/parse_args.c b/src/parser/parse_args.c
+index 632b4f2..c49501c 100644
+--- a/src/parser/parse_args.c
++++ b/src/parser/parse_args.c
+@@ -5,56 +5,92 @@
+ /*                                                    +:+ +:+         +:+     */
+ /*   By: 0xC1ph3rX <marvin@42.fr>                   +#+  +:+       +#+        */
+ /*                                                +#+#+#+#+#+   +#+           */
+-/*   Created: 2025/12/08 15:44:46 by 0xC1ph3rX         #+#    #+#             */
+-/*   Updated: 2025/12/08 15:45:05 by 0xC1ph3rX        ###   ########.fr       */
++/*   Created: 2026/01/04 08:23:01 by 0xC1ph3rX         #+#    #+#             */
++/*   Updated: 2026/01/04 08:23:01 by 0xC1ph3rX        ###   ########.fr       */
+ /*                                                                            */
+ /* ************************************************************************** */
+ 
+ #include "parser.h"
+-void check_args(char *argv[], int argc)
++#include <fcntl.h>
++#include <stdlib.h>
++#include <unistd.h>
++
++static void	parser_cleanup(t_parser_data *data)
+ {
+-	int fd;
+-	int len;
++	if (!data)
++		return ;
++	if (data->current_line)
++	{
++		free(data->current_line);
++		data->current_line = NULL;
++	}
++	if (data->map_lines)
++		ft_lstclear(&data->map_lines, free);
++	if (data->fd >= 0)
++	{
++		close(data->fd);
++		data->fd = -1;
++	}
++	arena_destroy(&data->arena);
++}
++
++void	check_args(int ac, char **av, t_parser_data *data)
++{
++	int	fd;
++	int	len;
+ 
+-	if (argc != 2)
+-		ft_error("Invalid number of arguments");
+-	len = ft_strlen(argv[1]);
+-	if (len < 5 || ft_strncmp(argv[1] + len - 4, ".cub", 4) != 0)
+-		ft_error("File extension must be .cub");
+-	fd = open(argv[1], O_RDONLY);
++	if (ac != 2)
++		ft_error(data, "Usage: ./cub3D <map.cub>");
++	len = ft_strlen(av[1]);
++	if (len < 5 || ft_strncmp(av[1] + len - 4, ".cub", 4) != 0)
++		ft_error(data, "Invalid map extension");
++	fd = open(av[1], O_RDONLY);
+ 	if (fd < 0)
+-		ft_error("Cannot open file");
+-	close(fd);
++		ft_error(data, "Cannot open map file");
++	data->fd = fd;
+ }
+ 
+-void ft_error(char *msg)
++void	ft_error(t_parser_data *data, const char *msg)
+ {
++	parser_cleanup(data);
+ 	if (msg && *msg)
+ 	{
+-		write(1,"Error\n",6);
+-		write(1,msg,ft_strlen(msg));
+-		write(1,"\n",1);
++		write(2, "Error\n", 6);
++		write(2, msg, ft_strlen(msg));
++		write(2, "\n", 1);
+ 	}
+ 	else
+-		write(1,"Error\n",6);
+-	exit(1); 
++		write(2, "Error\n", 6);
++	exit(EXIT_FAILURE);
+ }
+ 
+-void init_data(t_parser_data *data)
++void	init_data(t_parser_data *data)
+ {
++	if (!data)
++		return ;
+ 	ft_memset(data, 0, sizeof(t_parser_data));
+-    data->flor.r = -1;
+-    data->ceiling.r = -1;
+-    data->map = NULL;
+-    data->map_height = 0;
++	data->flor.r = -1;
++	data->flor.g = -1;
++	data->flor.b = -1;
++	data->flor.rgb = -1;
++	data->ceiling.r = -1;
++	data->ceiling.g = -1;
++	data->ceiling.b = -1;
++	data->ceiling.rgb = -1;
++	data->map = NULL;
++	data->map_height = 0;
+ 	data->map_width = 0;
+-	if (arena_create(&data->arena, 1024 * 1024, ARENA_DEFAULT_ALIGNMENT) != ARENA_OK)
+-		ft_error("Arena initialization failed");
++	data->fd = -1;
++	data->current_line = NULL;
+ 	data->map_lines = NULL;
++	if (arena_create(&data->arena, 1024 * 1024,
++			ARENA_DEFAULT_ALIGNMENT) != ARENA_OK)
++		ft_error(data, "Arena initialization failed");
+ }
+ 
+-char *ws_sk(char *str)
++char	*skip(char *str)
+ {
+-	while (*str && (*str == ' ' || *str == '\n' || *str == '\t' ))
++	while (*str && (*str == ' ' || *str == '\t'))
+ 		str++;
+-	return (str); }
++	return (str);
++}
+diff --git a/src/parser/parse_color.c b/src/parser/parse_color.c
+index 917d599..4244407 100644
+--- a/src/parser/parse_color.c
++++ b/src/parser/parse_color.c
+@@ -5,103 +5,95 @@
+ /*                                                    +:+ +:+         +:+     */
+ /*   By: 0xC1ph3rX <marvin@42.fr>                   +#+  +:+       +#+        */
+ /*                                                +#+#+#+#+#+   +#+           */
+-/*   Created: 2025/12/08 15:47:58 by 0xC1ph3rX         #+#    #+#             */
+-/*   Updated: 2025/12/08 15:48:17 by 0xC1ph3rX        ###   ########.fr       */
++/*   Created: 2026/01/04 08:23:03 by 0xC1ph3rX         #+#    #+#             */
++/*   Updated: 2026/01/04 08:23:03 by 0xC1ph3rX        ###   ########.fr       */
+ /*                                                                            */
+ /* ************************************************************************** */
+ 
+ #include "parser.h"
+ 
+-void set_color(t_parser_data *data, char type, int r, int g, int b)
++static void	set_color(t_parser_data *data, char type, t_rgb rgb)
+ {
+-	t_pcolor *color;
++	t_pcolor	*color;
+ 
+-	if(type == 'F')
+-		color = &data->flor;
+-	else
+-		color = &data->ceiling;
++	color = get_color_target(data, type);
+ 	if (color->r != -1)
+-			ft_error("Duplicate floor color");
+-	color->r = r;
+-	color->g = g;
+-	color->b = b;
+-	color->rgb = (r << 16) | (g << 8) | b; }
++	{
++		if (type == 'F')
++			ft_error(data, "Duplicate floor color");
++		else
++			ft_error(data, "Duplicate ceiling color");
++	}
++	color->r = rgb.r;
++	color->g = rgb.g;
++	color->b = rgb.b;
++	color->rgb = (rgb.r << 16) | (rgb.g << 8) | rgb.b;
++}
+ 
+-void parse_rgb_value(char **p, int *value)
++static void	parse_rgb_value(t_parser_data *data, char **p, int *value)
+ {
+-	char *start;
+-	int len;
+-	
+-	while (**p && **p == ' ') (*p)++;
++	int	val;
++
++	skip_ref(p);
+ 	if (!ft_isdigit(**p))
+-		ft_error("RGB values must be digits");
+-	
+-	start = *p;
+-	len = 0;
+-	while (ft_isdigit(start[len]))
+-		len++;
+-	if (len > 3)
+-		ft_error("RGB values must be between 0 and 255");
+-	*value = ft_atoi(start);
+-	
+-	if (*value < 0 || *value > 255)
+-		ft_error("RGB values must be between 0 and 255");
+-	
++		ft_error(data, "RGB values must be digits");
++	val = 0;
+ 	while (**p && ft_isdigit(**p))
+-		(*p)++;
+-	while (**p && **p == ' ')
+-		(*p)++;
+-}
+-
+-void check_commas(char *str) {
+-	int comma;
+-
+-	comma = 0;
+-	while (*str && (*str == ' ' || *str == '\n'))
+-		str++;
+-	while (*str && *str != '\n')
+ 	{
+-		if (*str == ',')
+-			comma++;
+-		str++;
++		val = (val * 10) + (**p - '0');
++		if (val > 255)
++			ft_error(data, "RGB values must be between 0 and 255");
++		(*p)++;
+ 	}
+-	if (comma != 2)
+-		ft_error("RGB must have two commas");
++	*value = val;
++	skip_ref(p);
+ }
+ 
+-void get_rgb(char *p, int *r, int *g, int *b)
++static void	parse_rgb_values(t_parser_data *data, char *line, t_rgb *rgb)
+ {
+-	check_commas(p);
+-	parse_rgb_value(&p, r);
++	char	*p;
++
++	p = line;
++	parse_rgb_value(data, &p, &rgb->r);
+ 	if (*p != ',')
+-		ft_error("RGB values must be separated by commas");
++		ft_error(data, "RGB must use commas");
+ 	p++;
+-	parse_rgb_value(&p, g);
++	parse_rgb_value(data, &p, &rgb->g);
+ 	if (*p != ',')
+-		ft_error("RGB values must be separated by commas");
++		ft_error(data, "RGB must use commas");
+ 	p++;
+-	parse_rgb_value(&p, b);
+-	while (*p && *p == ' ')
++	parse_rgb_value(data, &p, &rgb->b);
++	while (*p && (*p == ' ' || *p == '\t'))
+ 		p++;
+ 	if (*p != '\0' && *p != '\n')
+-		ft_error("Invalid characters after RGB values");
++		ft_error(data, "Invalid characters after RGB values");
++}
++
++static int	parse_color_prefix(t_parser_data *data, char **p, char *type)
++{
++	skip_ref(p);
++	if (**p != 'F' && **p != 'C')
++		return (0);
++	*type = **p;
++	(*p)++;
++	if (**p != ' ' && **p != '\t')
++		ft_error(data, "Color must have at least one space after identifier");
++	skip_ref(p);
++	if (!ft_isdigit(**p))
++		ft_error(data, "Color values must start with a digit");
++	return (1);
+ }
+ 
+-int parse_color(char *line, t_parser_data *data)
++int	parse_color(char *line, t_parser_data *data)
+ {
+-	char *str;
+-	int r;
+-	int g;
+-	int b;
+-	char type;
++	char	*p;
++	char	type;
++	t_rgb	rgb;
+ 
+-	str = ws_sk(line);
+-	if (*str != 'F' && *str != 'C')
++	p = line;
++	if (!parse_color_prefix(data, &p, &type))
+ 		return (0);
+-	type = *str;
+-	str += 1;
+-	str = ws_sk(str);
+-	get_rgb(str, &r, &g, &b);
+-	set_color(data, type, r, g, b);
++	parse_rgb_values(data, p, &rgb);
++	set_color(data, type, rgb);
+ 	return (1);
+ }
+diff --git a/src/parser/parse_map.c b/src/parser/parse_map.c
+index ad91fd0..d4a7a7d 100644
+--- a/src/parser/parse_map.c
++++ b/src/parser/parse_map.c
+@@ -5,187 +5,91 @@
+ /*                                                    +:+ +:+         +:+     */
+ /*   By: 0xC1ph3rX <marvin@42.fr>                   +#+  +:+       +#+        */
+ /*                                                +#+#+#+#+#+   +#+           */
+-/*   Created: 2025/12/08 15:48:04 by 0xC1ph3rX         #+#    #+#             */
+-/*   Updated: 2025/12/08 15:48:15 by 0xC1ph3rX        ###   ########.fr       */
++/*   Created: 2026/01/04 08:23:04 by 0xC1ph3rX         #+#    #+#             */
++/*   Updated: 2026/01/04 08:23:04 by 0xC1ph3rX        ###   ########.fr       */
+ /*                                                                            */
+ /* ************************************************************************** */
+ 
+ #include "parser.h"
+ 
+-void check_xpm(char *line)
++static int	handle_config_line(t_parser_data *data, char *line, int map_started)
+ {
+-    int len;
+-    int fd;
+-	char *path;
+-
+-	path = ws_sk(line);
+-    len = ft_strlen(line);
+-	while (len > 0 && (path[len - 1] == '\n' || path[len - 1] == ' '
+-			|| path[len - 1] == '\t'))
+-    {
+-        line[len - 1] = '\0';
+-        len--;
+-    }
+-    if (len < 5 || ft_strncmp(line + len - 4, ".xpm", 4) != 0)
+-        ft_error("Texture must be .xpm");
+-    fd = open(line, O_RDONLY);
+-    if (fd < 0)
+-        ft_error("Cannot open texture file");
+-    close(fd);
+-}
+-
+-int is_map_line(char *line)
+-{
+-	char *p;
+-
+-	p = ws_sk(line);
+-	if (*p == '\0')
+-		return (0);
+-	while (*p && *p != '\n')
++	if (is_line_empty(line))
+ 	{
+-		if (*p != '0' && *p != '1' && *p != 'N' && *p != 'S'
+-			&& *p != 'E' && *p != 'W' && *p != ' ')
+-			return (0);
+-		p++;
++		if (map_started)
++			ft_error(data, "Empty line inside map");
++		free(line);
++		return (map_started);
++	}
++	if (parse_texture(line, data) || parse_color(line, data))
++	{
++		if (map_started)
++			ft_error(data, "Configuration line after map");
++		free(line);
++		return (map_started);
+ 	}
++	add_map_line(data, line);
+ 	return (1);
+ }
+ 
+-t_list *arena_lstnew(t_arena *arena, void *content)
++void	get_config(t_parser_data *data)
+ {
+-	t_list *node;
+-	node = arena_alloc(arena, sizeof(t_list));
+-	if (!node) return NULL;
+-	node->content = content;
+-	node->next = NULL;
+-	return node;
+-}
+-
+-static void copy_map_line(char *line , t_parser_data *data,int *count)
+-{
+-	int len ;
+-	t_list *new_node;
+-	char *dup;
++	char	*line;
++	int		map_started;
+ 
+-	len = ft_strlen(line);
+-	if(len > 0 && line[len - 1] == '\n')
++	map_started = 0;
++	line = read_line(data);
++	while (line)
+ 	{
+-		line[len - 1] = '\0';
+-		len--;
++		map_started = handle_config_line(data, line, map_started);
++		line = read_line(data);
+ 	}
+-	if( len > data->map_width)
+-		data->map_width = len;
+-	dup = arena_strdup(&data->arena, line);
+-	if(!dup)
+-		ft_error("Memory allocation failed");
+-	new_node = arena_lstnew(&data->arena, dup);
+-	if(!new_node)
+-		ft_error("Memory allocation failed");
+-	ft_lstadd_back(&data->map_lines , new_node);
+-	(*count)++;
++	if (!data->map_lines)
++		ft_error(data, "No map found");
+ }
+ 
+-static void	process_line(char *line, t_parser_data *data,
+-		int *map_state, int *count)
++static char	**alloc_map_rows(t_parser_data *data, int height)
+ {
+-	char	*p;
++	char	**map;
+ 
+-	p = ws_sk(line);
+-	if (*p == '\0')
+-	{
+-		if (*map_state == 1)
+-			*map_state = 2;
+-		return ;
+-	}
+-	if (*map_state == 2)
+-		ft_error("Invalid map: empty line inside or after map");
+-	if (*map_state == 0)
+-	{
+-		if (parse_texture(p, data) || parse_color(p, data))
+-			return ;
+-		else if (is_map_line(p))
+-		{
+-			*map_state = 1;
+-			copy_map_line(p, data, count);
+-		}
+-		else
+-			ft_error("Invalid character in config");
+-	}
+-	else if (*map_state == 1)
+-	{
+-		if (is_map_line(p))
+-			copy_map_line(p, data, count);
+-		else
+-			ft_error("Invalid map content");
+-	}
++	map = arena_alloc(&data->arena, sizeof(char *) * (height + 1));
++	if ((intptr_t)map <= 0)
++		ft_error(data, "Memory allocation failed");
++	map[height] = NULL;
++	return (map);
+ }
+ 
+-
+-static void	convert_list_to_array(t_parser_data *data, int count)
++static void	fill_map_rows(t_parser_data *data, char **map, int width)
+ {
+-	t_list	*tmp;
+-	t_list	*next;
++	t_list	*node;
+ 	int		i;
+ 
+-	data->map = arena_alloc(&data->arena, sizeof(char *) * (count + 1));
+-	if (!data->map)
+-		ft_error("Memory allocation failed");
+-	tmp = data->map_lines;
++	node = data->map_lines;
+ 	i = 0;
+-	while (tmp)
++	while (node)
+ 	{
+-		data->map[i] = (char *)tmp->content;
+-		next = tmp->next;
+-		tmp = next;
++		map[i] = alloc_map_row(data, width);
++		ft_memcpy(map[i], node->content, ft_strlen((char *)node->content));
++		node = node->next;
+ 		i++;
+ 	}
+-	data->map[i] = NULL;
+-	data->map_lines = NULL;
+-}
+-void get_config(char *file, t_parser_data *data)
+-{
+-	int fd;
+-	char *line;
+-	int map_state;
+-	int count;
+-
+-	fd = open(file, O_RDONLY);
+-	if (fd < 0)
+-		ft_error("Cannot open file");
+-	map_state = 0;
+-	count = 0;
+-	while ((line = get_next_line(fd)))
+-	{
+-		process_line(line, data, &map_state, &count);
+-		free(line);
+-	}
+-	close(fd);
+-	data->map_height = count;
+-	if (count == 0)
+-		ft_error("No map found in file");
+-	convert_list_to_array(data, count);
+ }
+ 
+-void pad_map(t_parser_data *data)
++void	pad_map(t_parser_data *data)
+ {
+-	int		i;
+-	int		len;
+-	char	*row;
+-
+-	i = 0;
+-	while (i < data->map_height)
+-	{
+-		len = ft_strlen(data->map[i]);
+-		if (len < data->map_width)
+-		{
+-			row = arena_alloc(&data->arena, (data->map_width + 1) * sizeof(char));
+-			if (!row)
+-				ft_error("Memory allocation failed");
+-			ft_memset(row, ' ', data->map_width);
+-			ft_memcpy(row, data->map[i], len);
+-			row[data->map_width] = '\0';
+-			data->map[i] = row;
+-		}
+-		i++;
+-	}
++	char	**map;
++	int		height;
++	int		width;
++
++	height = ft_lstsize(data->map_lines);
++	if (height <= 0)
++		ft_error(data, "No map found");
++	width = get_map_width(data->map_lines);
++	data->map_height = height;
++	data->map_width = width;
++	map = alloc_map_rows(data, height);
++	fill_map_rows(data, map, width);
++	data->map = map;
++	ft_lstclear(&data->map_lines, free);
++	data->map_lines = NULL;
+ }
+diff --git a/src/parser/parse_texture.c b/src/parser/parse_texture.c
+index 1ae1779..f772cea 100644
+--- a/src/parser/parse_texture.c
++++ b/src/parser/parse_texture.c
+@@ -5,23 +5,60 @@
+ /*                                                    +:+ +:+         +:+     */
+ /*   By: 0xC1ph3rX <marvin@42.fr>                   +#+  +:+       +#+        */
+ /*                                                +#+#+#+#+#+   +#+           */
+-/*   Created: 2025/12/08 15:48:09 by 0xC1ph3rX         #+#    #+#             */
+-/*   Updated: 2025/12/11 21:42:18 by 0xC1ph3rX        ###   ########.fr       */
++/*   Created: 2026/01/04 08:23:05 by 0xC1ph3rX         #+#    #+#             */
++/*   Updated: 2026/01/04 08:23:05 by 0xC1ph3rX        ###   ########.fr       */
+ /*                                                                            */
+ /* ************************************************************************** */
+ 
+ #include "parser.h"
+- 
+-static int	parse_texture_line(char *line, char *id, t_ptexture *tex, t_arena *arena)
++#include <fcntl.h>
++#include <stdint.h>
++#include <unistd.h>
++
++static void	trim_texture_path(char *path)
++{
++	int	len;
++
++	len = ft_strlen(path);
++	while (len > 0 && (path[len - 1] == '\n'
++			|| path[len - 1] == ' '
++			|| path[len - 1] == '\t'))
++	{
++		path[len - 1] = '\0';
++		len--;
++	}
++}
++
++static void	check_xpm(t_parser_data *data, char *line)
++{
++	char	*path;
++	int		fd;
++	int		len;
++
++	path = skip(line);
++	trim_texture_path(path);
++	len = ft_strlen(path);
++	if (len < 5 || ft_strncmp(path + len - 4, ".xpm", 4) != 0)
++		ft_error(data, "Texture must be .xpm");
++	fd = open(path, O_RDONLY);
++	if (fd < 0)
++		ft_error(data, "Cannot open texture file");
++	close(fd);
++}
++
++static int	parse_texture_line(char *line, const char *id, t_ptexture *tex,
++		t_parser_data *data)
+ {
+ 	if (ft_strncmp(line, id, 2) == 0 && (line[2] == ' ' || line[2] == '\t'))
+ 	{
+ 		line += 2;
+-		line = ws_sk(line);
+-		check_xpm(line);
++		line = skip(line);
++		check_xpm(data, line);
+ 		if (tex->path)
+-			ft_error("Duplicate texture");
+-		tex->path = arena_strdup(arena, line);
++			ft_error(data, "Duplicate texture");
++		tex->path = arena_strdup(&data->arena, line);
++		if ((intptr_t)tex->path <= 0)
++			ft_error(data, "Memory allocation failed");
+ 		return (1);
+ 	}
+ 	return (0);
+@@ -31,14 +68,14 @@ int	parse_texture(char *line, t_parser_data *data)
+ {
+ 	char	*p;
+ 
+-	p = ws_sk(line);
+-	if (parse_texture_line(p, "NO", &data->no_tex, &data->arena))
++	p = skip(line);
++	if (parse_texture_line(p, "NO", &data->no_tex, data))
+ 		return (1);
+-	if (parse_texture_line(p, "SO", &data->so_tex, &data->arena))
++	if (parse_texture_line(p, "SO", &data->so_tex, data))
+ 		return (1);
+-	if (parse_texture_line(p, "WE", &data->we_tex, &data->arena))
++	if (parse_texture_line(p, "WE", &data->we_tex, data))
+ 		return (1);
+-	if (parse_texture_line(p, "EA", &data->ea_tex, &data->arena))
++	if (parse_texture_line(p, "EA", &data->ea_tex, data))
+ 		return (1);
+ 	return (0);
+ }
+diff --git a/src/parser/parser.c b/src/parser/parser.c
+index fc17a7d..e4b755b 100644
+--- a/src/parser/parser.c
++++ b/src/parser/parser.c
+@@ -5,19 +5,25 @@
+ /*                                                    +:+ +:+         +:+     */
+ /*   By: 0xC1ph3rX <marvin@42.fr>                   +#+  +:+       +#+        */
+ /*                                                +#+#+#+#+#+   +#+           */
+-/*   Created: 2025/12/08 15:47:11 by 0xC1ph3rX         #+#    #+#             */
+-/*   Updated: 2025/12/11 21:42:14 by 0xC1ph3rX        ###   ########.fr       */
++/*   Created: 2026/01/04 08:23:06 by 0xC1ph3rX         #+#    #+#             */
++/*   Updated: 2026/01/04 08:23:06 by 0xC1ph3rX        ###   ########.fr       */
+ /*                                                                            */
+ /* ************************************************************************** */
+ 
+ #include "parser.h"
++#include <unistd.h>
+ 
+-int	parse(int ac, char **av, t_parser_data *p_data)
++int	parse(int ac, char **av, t_parser_data *data)
+ {
+-	check_args(av, ac);
+-	init_data(p_data);
+-	get_config(av[1], p_data);
+-	pad_map(p_data);
+-	validate_map(p_data);
++	if (!data)
++		return (1);
++	init_data(data);
++	check_args(ac, av, data);
++	get_config(data);
++	pad_map(data);
++	validate_map(data);
++	if (data->fd >= 0)
++		close(data->fd);
++	data->fd = -1;
+ 	return (0);
+ }
+diff --git a/src/parser/parser.h b/src/parser/parser.h
+index 17e4a9f..64b249e 100644
+--- a/src/parser/parser.h
++++ b/src/parser/parser.h
+@@ -5,42 +5,45 @@
+ /*                                                    +:+ +:+         +:+     */
+ /*   By: 0xC1ph3rX <marvin@42.fr>                   +#+  +:+       +#+        */
+ /*                                                +#+#+#+#+#+   +#+           */
+-/*   Created: 2025/12/08 15:48:24 by 0xC1ph3rX         #+#    #+#             */
+-/*   Updated: 2025/12/18 16:10:12 by ybouryal         ###   ########.fr       */
++/*   Created: 2026/01/04 08:23:06 by 0xC1ph3rX         #+#    #+#             */
++/*   Updated: 2026/01/04 08:23:06 by 0xC1ph3rX        ###   ########.fr       */
+ /*                                                                            */
+ /* ************************************************************************** */
+ 
+ #ifndef PARSER_H
+ # define PARSER_H
+ 
+-# define ARENA_ALLOC_SIZE 64
+-
+-# include "../arena/arena.h"
+-# include "../../libft/libft.h"
+-
+-# include <fcntl.h>
++# include "arena.h"
++# include "libft.h"
+ 
+ typedef struct s_pplayer
+ {
+-	int		x;
+-	int		y;
+-	char	dir;
+-}	t_pplayer;
++	int			x;
++	int			y;
++	char		dir;
++}				t_pplayer;
++
++typedef struct s_rgb
++{
++	int			r;
++	int			g;
++	int			b;
++}				t_rgb;
+ 
+ typedef struct s_ptexture
+ {
+-	char	*path;
+-	int		width;
+-	int		height;
+-}	t_ptexture;
++	char		*path;
++	int			width;
++	int			height;
++}				t_ptexture;
+ 
+ typedef struct s_pcolor
+ {
+-	int	r;
+-	int	g;
+-	int	b;
+-	int	rgb;
+-}	t_pcolor;
++	int			r;
++	int			g;
++	int			b;
++	int			rgb;
++}				t_pcolor;
+ 
+ typedef struct s_parser_data
+ {
+@@ -55,32 +58,31 @@ typedef struct s_parser_data
+ 	int			map_width;
+ 	t_pplayer	player;
+ 	t_list		*map_lines;
++	int			fd;
++	char		*current_line;
+ 	t_arena		arena;
+-}	t_parser_data;
+-
+-/* parser.c */
+-int		parse(int ac, char **av, t_parser_data *p_data);
+-
+-/* parse_args.c */
+-void	check_args(char *argv[], int argc);
+-void	init_data(t_parser_data *data);
+-char	*ws_sk(char *str);
+-void	ft_error(char *msg);
+-
+-/* parse_map.c */
+-void	get_config(char *file, t_parser_data *data);
+-void	check_xpm(char *line);
+-void	pad_map(t_parser_data *data);
+-t_list	*arena_lstnew(t_arena *arena, void *content);
+-
+-/* parse_texture.c */
+-int		parse_texture(char *line, t_parser_data *data);
+-
+-/* parse_color.c */
+-int		parse_color(char *line, t_parser_data *data);
+-
+-/* validate_map.c */
+-void	validate_map(t_parser_data *data);
+-
+-#endif /* PARSER_H */
+-
++}				t_parser_data;
++
++int				parse(int ac, char **av, t_parser_data *data);
++void			check_args(int ac, char **av, t_parser_data *data);
++void			init_data(t_parser_data *data);
++char			*skip(char *str);
++void			ft_error(t_parser_data *data, const char *msg);
++void			get_config(t_parser_data *data);
++void			pad_map(t_parser_data *data);
++int				parse_texture(char *line, t_parser_data *data);
++int				parse_color(char *line, t_parser_data *data);
++void			validate_map(t_parser_data *data);
++void			add_map_line(t_parser_data *data, char *line);
++char			*read_line(t_parser_data *data);
++void			trim_newline(char *line);
++int				is_line_empty(const char *line);
++char			*alloc_map_row(t_parser_data *data, int width);
++int				is_valid_map_char(char c);
++int				is_player_char(char c);
++void			set_player(t_parser_data *data, int x, int y, char dir);
++void			scan_row(t_parser_data *data, int y, int *pos_player);
++void			skip_ref(char **p);
++t_pcolor		*get_color_target(t_parser_data *data, char type);
++int				get_map_width(t_list *lines);
++#endif
+diff --git a/src/parser/validate_map.c b/src/parser/validate_map.c
+index be0707f..5ffb98a 100644
+--- a/src/parser/validate_map.c
++++ b/src/parser/validate_map.c
+@@ -5,8 +5,8 @@
+ /*                                                    +:+ +:+         +:+     */
+ /*   By: 0xC1ph3rX <marvin@42.fr>                   +#+  +:+       +#+        */
+ /*                                                +#+#+#+#+#+   +#+           */
+-/*   Created: 2025/12/11 21:42:03 by 0xC1ph3rX         #+#    #+#             */
+-/*   Updated: 2025/12/11 21:42:11 by 0xC1ph3rX        ###   ########.fr       */
++/*   Created: 2026/01/04 10:14:07 by 0xC1ph3rX         #+#    #+#             */
++/*   Updated: 2026/01/04 10:14:10 by 0xC1ph3rX        ###   ########.fr       */
+ /*                                                                            */
+ /* ************************************************************************** */
+ 
+@@ -15,17 +15,17 @@
+ static void	check_required_elements(t_parser_data *data)
+ {
+ 	if (!data->no_tex.path)
+-		ft_error("Missing NO texture");
++		ft_error(data, "Missing NO texture");
+ 	if (!data->so_tex.path)
+-		ft_error("Missing SO texture");
++		ft_error(data, "Missing SO texture");
+ 	if (!data->we_tex.path)
+-		ft_error("Missing WE texture");
++		ft_error(data, "Missing WE texture");
+ 	if (!data->ea_tex.path)
+-		ft_error("Missing EA texture");
++		ft_error(data, "Missing EA texture");
+ 	if (data->flor.r == -1)
+-		ft_error("Missing floor color");
++		ft_error(data, "Missing floor color");
+ 	if (data->ceiling.r == -1)
+-		ft_error("Missing ceiling color");
++		ft_error(data, "Missing ceiling color");
+ }
+ 
+ static void	check_walls(t_parser_data *data)
+@@ -37,88 +37,36 @@ static void	check_walls(t_parser_data *data)
+ 	while (j < data->map_width)
+ 	{
+ 		if (data->map[0][j] != '1' && data->map[0][j] != ' ')
+-			ft_error("Map must be surrounded by walls");
++			ft_error(data, "Map must be surrounded by walls");
+ 		if (data->map[data->map_height - 1][j] != '1'
+ 			&& data->map[data->map_height - 1][j] != ' ')
+-			ft_error("Map must be surrounded by walls");
++			ft_error(data, "Map must be surrounded by walls");
+ 		j++;
+ 	}
+ 	i = 0;
+ 	while (i < data->map_height)
+ 	{
+ 		if (data->map[i][0] != ' ' && data->map[i][0] != '1')
+-			ft_error("Map must be surrounded by walls");
++			ft_error(data, "Map must be surrounded by walls");
+ 		if (data->map[i][data->map_width - 1] != ' '
+ 			&& data->map[i][data->map_width - 1] != '1')
+-			ft_error("Map must be surrounded by walls");
++			ft_error(data, "Map must be surrounded by walls");
+ 		i++;
+ 	}
+ }
+ 
+-static void	check_map_chars(t_parser_data *data)
++static void	scan_map(t_parser_data *data, int *pos_player)
+ {
+-	int		i;
+-	int		j;
+-	char	c;
++	int	y;
+ 
+-	i = 0;
+-	while (i < data->map_height)
+-	{
+-		j = 0;
+-		while (data->map[i][j])
+-		{
+-			c = data->map[i][j];
+-			if (c != '0' && c != '1' && c != 'N' && c != 'S' && c != 'E'
+-				&& c != 'W' && c != ' ')
+-				ft_error("Invalid character in map");
+-			j++;
+-		}
+-		i++;
+-	}
+-}
+-
+-static void	get_player_position(t_parser_data *data, int *pos_player)
+-{
+-	int	i;
+-	int	j;
+-
+-	i = 0;
+-	while (i < data->map_height)
++	y = 0;
++	while (y < data->map_height)
+ 	{
+-		j = 0;
+-		while (data->map[i][j])
+-		{
+-			if (data->map[i][j] == 'N' || data->map[i][j] == 'S'
+-				|| data->map[i][j] == 'E' || data->map[i][j] == 'W')
+-			{
+-				(*pos_player)++;
+-				data->player.x = j;
+-				data->player.y = i;
+-				data->player.dir = data->map[i][j];
+-				data->map[i][j] = '0';
+-			}
+-			j++;
+-		}
+-		i++;
++		scan_row(data, y, pos_player);
++		y++;
+ 	}
+ }
+ 
+-static void	check_neighbors(t_parser_data *data, int i, int j)
+-{
+-	if (data->map[i][j] != '0' && data->map[i][j] != 'N'
+-		&& data->map[i][j] != 'S' && data->map[i][j] != 'E'
+-		&& data->map[i][j] != 'W')
+-		return ;
+-	if (j + 1 >= data->map_width || data->map[i][j + 1] == ' ')
+-		ft_error("Map not closed");
+-	if (j == 0 || data->map[i][j - 1] == ' ')
+-		ft_error("Map not closed");
+-	if (i == 0 || data->map[i - 1][j] == ' ')
+-		ft_error("Map not closed");
+-	if (i + 1 >= data->map_height || data->map[i + 1][j] == ' ')
+-		ft_error("Map not closed");
+-}
+-
+ static void	check_map_closed(t_parser_data *data)
+ {
+ 	int	i;
+@@ -130,7 +78,17 @@ static void	check_map_closed(t_parser_data *data)
+ 		j = 0;
+ 		while (j < data->map_width)
+ 		{
+-			check_neighbors(data, i, j);
++			if (data->map[i][j] == '0')
++			{
++				if (j + 1 >= data->map_width || data->map[i][j + 1] == ' ')
++					ft_error(data, "Map not closed");
++				if (j == 0 || data->map[i][j - 1] == ' ')
++					ft_error(data, "Map not closed");
++				if (i == 0 || data->map[i - 1][j] == ' ')
++					ft_error(data, "Map not closed");
++				if (i + 1 >= data->map_height || data->map[i + 1][j] == ' ')
++					ft_error(data, "Map not closed");
++			}
+ 			j++;
+ 		}
+ 		i++;
+@@ -144,12 +102,10 @@ void	validate_map(t_parser_data *data)
+ 	pos_player = 0;
+ 	check_required_elements(data);
+ 	if (!data->map || !data->map_height)
+-		ft_error("No map found");
+-	check_map_chars(data);
+-	get_player_position(data, &pos_player);
++		ft_error(data, "No map found");
++	scan_map(data, &pos_player);
+ 	if (pos_player != 1)
+-		ft_error("Map must have exactly one player");
++		ft_error(data, "Map must have exactly one player");
+ 	check_map_closed(data);
+ 	check_walls(data);
+ }
+-
