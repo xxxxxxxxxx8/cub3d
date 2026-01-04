@@ -11,11 +11,11 @@
 /* ************************************************************************** */
 
 #ifndef RENDER_H
-#define RENDER_H
+# define RENDER_H
 
-#include "game.h"
-#include "player.h"
-#include "ray.h"
+# include "game.h"
+# include "player.h"
+# include "ray.h"
 
 void	game_update(t_game *game, long delta_time);
 

@@ -70,4 +70,3 @@ void	add_map_line(t_parser_data *data, char *line)
 	}
 	ft_lstadd_back(&data->map_lines, node);
 }
-

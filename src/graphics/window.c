@@ -48,26 +48,23 @@ int	window_clear_image(t_window *window)
 void	window_set_event_handlers(t_window *w, const t_event_handlers *handlers)
 {
 	if (handlers->on_expose)
-		mlx_hook(w->window, ON_EXPOSE, (1L << 15), handlers->on_expose, handlers->user_data);
+		mlx_hook(w->window,
+			ON_EXPOSE, (1L << 15),
+			handlers->on_expose,
+			handlers->user_data);
 	if (handlers->on_destroy)
-		mlx_hook(w->window, ON_DESTROY, 0, handlers->on_destroy, handlers->user_data);
+		mlx_hook(w->window,
+			ON_DESTROY, 0,
+			handlers->on_destroy,
+			handlers->user_data);
 	if (handlers->on_key_press)
-		mlx_hook(w->window, ON_KEYDOWN, 1L, handlers->on_key_press, handlers->user_data);
+		mlx_hook(w->window,
+			ON_KEYDOWN, 1L,
+			handlers->on_key_press,
+			handlers->user_data);
 	if (handlers->on_key_release)
-		mlx_hook(w->window, ON_KEYUP, (1L << 1), handlers->on_key_release, handlers->user_data);
-}
-
-void	window_renderer_register(t_window *w, int (*renderer)(void *data), void *user_data)
-{
-	mlx_loop_hook(w->display, renderer, user_data);
-}
-
-void	window_run(t_window *w)
-{
-	mlx_loop(w->display);
-}
-
-void	window_stop(t_window *w)
-{
-	mlx_loop_end(w->display);
+		mlx_hook(w->window,
+			ON_KEYUP, (1L << 1),
+			handlers->on_key_release,
+			handlers->user_data);
 }

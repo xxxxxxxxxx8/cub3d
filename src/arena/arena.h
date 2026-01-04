@@ -6,7 +6,7 @@
 /*   By: ybouryal <ybouryal@student.1337.ma>        +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2025/08/17 10:18:29 by ybouryal          #+#    #+#             */
-/*   Updated: 2025/12/18 16:04:49 by ybouryal         ###   ########.fr       */
+/*   Updated: 2026/01/04 15:04:20 by ybouryal         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -20,7 +20,7 @@
 # include <stdbool.h>
 # include <string.h>
 
-# define ARENA_DEFAULT_ALIGNMENT	sizeof(void *)
+# define ARENA_DEFAULT_ALIGNMENT	8 // sizeof(void *)
 # define ARENA_MAGIC_NUMBER			0xDEADBEEF
 
 typedef struct s_arena
@@ -31,7 +31,6 @@ typedef struct s_arena
 	size_t		alignment;
 	bool		own_buffer;
 	uint32_t	magic;
-	
 }	t_arena;
 
 typedef enum e_arena_error
@@ -89,7 +88,10 @@ void			*arena_alloc(t_arena *arena, size_t size);
  * @alignment
  * Return:
  * */
-void			*arena_alloc_aligned(t_arena *arena, size_t size, size_t alignment);
+void			*arena_alloc_aligned(
+					t_arena *arena,
+					size_t size,
+					size_t alignment);
 
 /*
  * Desc:
@@ -107,7 +109,10 @@ void			*arena_calloc(t_arena *arena, size_t size);
  * @alignment
  * Return:
  * */
-void			*arena_calloc_aligned(t_arena *arena, size_t size, size_t alignment);
+void			*arena_calloc_aligned(
+					t_arena *arena,
+					size_t size,
+					size_t alignment);
 
 /*
  * Desc:

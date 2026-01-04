@@ -6,11 +6,12 @@
 /*   By: ybouryal <ybouryal@student.1337.ma>        +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2025/08/17 11:54:43 by ybouryal          #+#    #+#             */
-/*   Updated: 2025/08/17 12:51:51 by ybouryal         ###   ########.fr       */
+/*   Updated: 2026/01/04 15:05:09 by ybouryal         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
 #include "arena.h"
+#include "libft.h"
 
 t_arena_error	arena_init(
 					t_arena *arena,
@@ -41,7 +42,7 @@ t_arena_error	arena_create(
 	arena->buffer = malloc(sizeof(char) * size);
 	if (!arena->buffer)
 		return (ARENA_ERROR_OUT_OF_MEMORY);
-	// ft_memset(arena->buffer, 0, sizeof(char) * size);
+	ft_memset(arena->buffer, 0, sizeof(char) * size);
 	arena->size = size;
 	arena->offset = 0;
 	if (alignment < ARENA_DEFAULT_ALIGNMENT || alignment == 0)

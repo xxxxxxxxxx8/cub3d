@@ -34,12 +34,13 @@ $(GRAPHICS_DIR)/graphics.c \
 $(GRAPHICS_DIR)/image.c \
 $(GRAPHICS_DIR)/texture.c \
 $(GRAPHICS_DIR)/window.c \
+$(GRAPHICS_DIR)/renderer.c \
 $(PARSER_DIR)/parse_args.c \
 $(PARSER_DIR)/parse_color.c \
 $(PARSER_DIR)/parse_map.c \
 $(PARSER_DIR)/parser.c \
 $(PARSER_DIR)/parse_texture.c \
-$(PARSER_DIR)/utlis_map.c \
+$(PARSER_DIR)/utils_map.c \
 $(PARSER_DIR)/utils_validate.c \
 $(PARSER_DIR)/utils_color.c \
 $(PARSER_DIR)/validate_map.c \
