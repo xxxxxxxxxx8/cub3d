@@ -6,7 +6,7 @@
 /*   By: ybouryal <ybouryal@student.1337.ma>        +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2025/12/17 11:56:54 by ybouryal          #+#    #+#             */
-/*   Updated: 2025/12/18 16:23:53 by ybouryal         ###   ########.fr       */
+/*   Updated: 2026/01/04 15:40:45 by ybouryal         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -19,6 +19,6 @@ double	normalize_angle(double angle);
 
 long	get_current_time_ms(void);
 
-int	clamp(int v , int min , int max);
+int		clamp(int v, int min, int max);
 
 #endif /* UTILS_H */

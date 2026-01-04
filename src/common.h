@@ -6,7 +6,7 @@
 /*   By: ybouryal <ybouryal@student.1337.ma>        +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2025/08/24 11:31:29 by ybouryal          #+#    #+#             */
-/*   Updated: 2026/01/04 01:50:08 by ybouryal         ###   ########.fr       */
+/*   Updated: 2026/01/04 15:42:04 by ybouryal         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -21,12 +21,13 @@
 
 # define PI 3.1415926535
 # define EPSILON 1e10
-# define MAX_ARENA_SIZE (256 * 100)
+# define MAX_ARENA_SIZE 25600 // (256 * 100) for alignement in arena
 # define CUB3D_WINDOW_TITLE "*cub3d*"
 
 typedef struct s_game	t_game;
 
-enum {
+enum
+{
 	GAME_OK = 0,
 	GAME_ERR_PARAM,
 	GAME_ERR_ARENA,

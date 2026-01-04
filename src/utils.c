@@ -30,9 +30,11 @@ long	get_current_time_ms(void)
 	return (tv.tv_sec * 1000 + tv.tv_usec / 1000);
 }
 
-int	clamp(int v , int min , int max)
+int	clamp(int v, int min, int max)
 {
-	if(v < min) return min;
-	if(v > max) return max;
-	return v;
+	if (v < min)
+		return (min);
+	if (v > max)
+		return (max);
+	return (v);
 }

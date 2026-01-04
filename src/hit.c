@@ -102,7 +102,8 @@ static void	find_vert_hit(t_game *game, t_ray *ray, t_hit *hit)
 	double	step[2];
 	int		check_x;
 
-	intercept[0] = floor(game->player.x / game->sett.tile_size) * game->sett.tile_size;
+	intercept[0] = floor(game->player.x / game->sett.tile_size)
+		* game->sett.tile_size;
 	if (ray->dir_right)
 		intercept[0] += game->sett.tile_size;
 	intercept[1] = game->player.y + (intercept[0] - game->player.x)

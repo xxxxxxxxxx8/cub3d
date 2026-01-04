@@ -75,12 +75,8 @@ void	player_update(t_game *game, double delta_time)
 	p->angle = normalize_angle(p->angle + mov[2]);
 	delta[0] = cos(p->angle) * mov[0] - sin(p->angle) * mov[1];
 	delta[1] = sin(p->angle) * mov[0] + cos(p->angle) * mov[1];
-	if (!map_wall_at(game, p->x + delta[0], p->y) && !map_wall_at(game, p->x, p->y + delta[1]))
-	{
+	if (!map_wall_at(game, p->x + delta[0], p->y))
 		p->x += delta[0];
+	if (!map_wall_at(game, p->x, p->y + delta[1]))
 		p->y += delta[1];
-	}
-	// 	p->x += delta[0];
-	// if (!map_wall_at(game, p->x, p->y + delta[1]))
-	// 	p->y += delta[1];
 }
