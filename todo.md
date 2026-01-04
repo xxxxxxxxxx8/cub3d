@@ -14,6 +14,31 @@
 - remove leaks from parsing when the ft_exit function is called
 ## status: undone
 
+# depth shading to add more realism
+## What to do
+- add this function to adjust the color of the pixel to draw based on the distance
+```c
+int	apply_depth_shading(int color, double distance, double max_dist)
+{
+	double	factor;
+	int		rgb[3];
+
+	factor = 1.0 - (distance / max_dist);
+	if (factor < 0.1)
+		factor = 0.1;
+	if (factor > 1.0)
+		factor = 1.0;
+	rgb[0] = ((color >> 16) & 0xFF) * factor;
+	rgb[1] = ((color >> 8) & 0xFF) * factor;
+	rgb[2] = (color & 0xFF) * factor;
+	return ((rgb[0] << 16) | (rgb[1] << 8) | rgb[2]);
+}
+```
+## Status: done
+
+# remove sliding in the walls
+## status: done
+
 # norminette
 - fix norminette
 ## What's fixed

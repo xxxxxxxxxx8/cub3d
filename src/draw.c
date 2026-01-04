@@ -11,6 +11,8 @@
 /* ************************************************************************** */
 
 #include "draw.h"
+#include "graphics/graphics_types.h"
+#include "graphics/texture.h"
 #include "utils.h"
 
 void get_wall_bounds(t_game *game, double dist , double proj , int *top , int *bottom , double *wall_h)
@@ -70,9 +72,26 @@ int get_wall_tex_x(t_game *game, t_texture *tex, t_ray *ray)
 		tex_x = tex->width - 1 - tex_x;
 	return tex_x;
 }
+static int	get_shaded_color(int color, t_ray *ray)
+{
+	double	factor;
+	int		rgb[3];
 
+	/* 1. Calculate Depth Factor (Fog) */
+	factor = 1.0 - (ray->distance / 1000.0);
+	if (factor < 0.1)
+		factor = 0.1;
+	/* 2. Apply Directional Shadow (Side differentiation) */
+	if (ray->v_hit)
+		factor *= 0.9;
+	/* 3. Scale RGB channels */
+	rgb[0] = ((color >> 16) & 0xFF) * factor;
+	rgb[1] = ((color >> 8) & 0xFF) * factor;
+	rgb[2] = (color & 0xFF) * factor;
+	return ((rgb[0] << 16) | (rgb[1] << 8) | rgb[2]);
+}
 /*draw one texterd coulmn*/
-void draw_textured_column(t_game *game, t_texture *tex, int x,
+void draw_textured_column(t_game *game, t_ray *ray, t_texture *tex, int x,
 		int top, int bottom, int tex_x, double wall_h)
 {
 	double wall_top;
@@ -91,7 +110,9 @@ void draw_textured_column(t_game *game, t_texture *tex, int x,
 			tex_y = 0;
 		if (tex_y >= tex->height)
 			tex_y = tex->height - 1;
-		image_draw_pixel(game->frame, x, y, texture_get_pixel(tex, tex_x, tex_y));
+		int	color = texture_get_pixel(tex, tex_x, tex_y);
+		color = get_shaded_color(color, ray);
+		image_draw_pixel(game->frame, x, y, color);
 		tex_pos += tex_step;
 		y++;
 	}
@@ -113,7 +134,7 @@ void draw_wall_strip_textured(t_game *game, t_ray *ray, int x_start,
 		x_end = game->sett.win_w;
 	while (x < x_end)
 	{
-		draw_textured_column(game, tex, x, top, bottom, tex_x, wall_h);
+		draw_textured_column(game, ray, tex, x, top, bottom, tex_x, wall_h);
 		x++;
 	}
 }
