@@ -12,15 +12,18 @@
 
 #include "parser.h"
 
-static int	handle_config_line(t_parser_data *data, char *line, int map_started)
+static int	handle_config_line(t_parser_data *data, char *line, int map_started,
+		int *map_ended)
 {
 	if (is_line_empty(line))
 	{
 		if (map_started)
-			ft_error(data, "Empty line inside map");
+			*map_ended = 1;
 		free(line);
 		return (map_started);
 	}
+	if (*map_ended)
+		ft_error(data, "Empty line inside map");
 	if (parse_texture(line, data) || parse_color(line, data))
 	{
 		if (map_started)
@@ -36,12 +39,14 @@ void	get_config(t_parser_data *data)
 {
 	char	*line;
 	int		map_started;
+	int		map_ended;
 
 	map_started = 0;
+	map_ended = 0;
 	line = read_line(data);
 	while (line)
 	{
-		map_started = handle_config_line(data, line, map_started);
+		map_started = handle_config_line(data, line, map_started, &map_ended);
 		line = read_line(data);
 	}
 	if (!data->map_lines)
