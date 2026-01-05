@@ -65,7 +65,7 @@ static void	find_horz_hit(t_game *game, t_ray *ray, t_hit *hit)
 		&& intercept[0] >= 0
 		&& intercept[0] < game->map.width * game->sett.tile_size)
 	{
-		if (check_hit(game, intercept[0], intercept[1] - ray->dir_up, hit))
+		if (check_hit(game, intercept, (int []){0, ray->dir_up}, hit))
 			return ;
 		intercept[0] += step[0];
 		intercept[1] += step[1];
@@ -94,7 +94,7 @@ static void	find_vert_hit(t_game *game, t_ray *ray, t_hit *hit)
 		&& intercept[0] >= 0
 		&& intercept[0] < game->map.width * game->sett.tile_size)
 	{
-		if (check_hit(game, intercept[0] - ray->dir_left, intercept[1], hit))
+		if (check_hit(game, intercept, (int []){ray->dir_left, 0}, hit))
 			return ;
 		intercept[0] += step[0];
 		intercept[1] += step[1];

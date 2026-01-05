@@ -11,26 +11,25 @@
 /* ************************************************************************** */
 
 #ifndef HIT_H
-# define HIT_H
+#define HIT_H
 
-# include "common.h"
-# include "ray.h"
-# include "player.h"
+#include "common.h"
+#include "player.h"
+#include "ray.h"
 
-typedef struct s_hit
-{
-	double	x;
-	double	y;
-	double	dist;
-	int		found;
-}	t_hit;
+typedef struct s_hit {
+  double x;
+  double y;
+  double dist;
+  int found;
+} t_hit;
 
-void	ray_cast(t_game *game, t_ray *ray);
+void ray_cast(t_game *game, t_ray *ray);
 
-double	calc_distance(t_player *p, double x, double y);
+double calc_distance(t_player *p, double x, double y);
 
-void	hit_distance(t_player *p, t_hit *h_hit, t_hit *v_hit);
+void hit_distance(t_player *p, t_hit *h_hit, t_hit *v_hit);
 
-int		check_hit(t_game *game, double x, double y, t_hit *hit);
+int check_hit(t_game *game, double *ic, int *o, t_hit *hit);
 
 #endif /* HIT_H */

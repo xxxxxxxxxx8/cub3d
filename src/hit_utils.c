@@ -33,13 +33,13 @@ void	hit_distance(t_player *p, t_hit *h_hit, t_hit *v_hit)
 		v_hit->dist = INFINITY;
 }
 
-int	check_hit(t_game *game, double x, double y, t_hit *hit)
+int	check_hit(t_game *game, double *ic, int *o, t_hit *hit)
 {
-	if (map_wall_at(game, (int)x, (int)y))
+	if (map_wall_at(game, (int)ic[0] - o[0], (int)ic[1] - o[1]))
 	{
 		hit->found = 1;
-		hit->x = x;
-		hit->y = y;
+		hit->x = ic[0];
+		hit->y = ic[1];
 		return (1);
 	}
 	return (0);
