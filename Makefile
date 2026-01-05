@@ -13,6 +13,7 @@
 NAME        := cub3d
 
 SRC_DIR     := src
+GAME_DIR    := src/game
 ARENA_DIR   := src/arena
 GRAPHICS_DIR:= src/graphics
 PARSER_DIR  := src/parser
@@ -24,10 +25,10 @@ SRCS := \
 $(ARENA_DIR)/arena_init.c \
 $(ARENA_DIR)/arena_mem.c \
 $(ARENA_DIR)/arena_state.c \
-$(SRC_DIR)/game.c \
-$(SRC_DIR)/map.c \
-$(SRC_DIR)/player.c \
-$(SRC_DIR)/render.c \
+$(GAME_DIR)/game.c \
+$(GAME_DIR)/map.c \
+$(GAME_DIR)/player.c \
+$(GAME_DIR)/render.c \
 $(GRAPHICS_DIR)/graphics.c \
 $(GRAPHICS_DIR)/image.c \
 $(GRAPHICS_DIR)/texture.c \
@@ -43,21 +44,21 @@ $(PARSER_DIR)/utils_validate.c \
 $(PARSER_DIR)/utils_color.c \
 $(PARSER_DIR)/validate_map.c \
 $(SRC_DIR)/main.c \
-$(SRC_DIR)/hooks.c \
-$(SRC_DIR)/ray.c \
-$(SRC_DIR)/hit.c \
-$(SRC_DIR)/hit_utils.c \
-$(SRC_DIR)/settings.c \
-$(SRC_DIR)/draw.c \
-$(SRC_DIR)/draw_utils.c \
-$(SRC_DIR)/utils.c
+$(GAME_DIR)/hooks.c \
+$(GAME_DIR)/ray.c \
+$(GAME_DIR)/hit.c \
+$(GAME_DIR)/hit_utils.c \
+$(GAME_DIR)/settings.c \
+$(GAME_DIR)/draw.c \
+$(GAME_DIR)/draw_utils.c \
+$(GAME_DIR)/utils.c
 
 
 INCS := \
--I$(SRC_DIR) \
--I$(ARENA_DIR) \
--I$(GRAPHICS_DIR) \
--I$(PARSER_DIR) \
+-Iinclude_game \
+-Iinclude_game/arena \
+-Iinclude_game/graphics \
+-Iinclude_game/parser \
 -I$(LIBFT_DIR) \
 -I$(MLX_DIR)
 
@@ -91,6 +92,9 @@ $(BUILD_DIR)/%.o: $(PARSER_DIR)/%.c
 	$(CC) $(CFLAGS) -c $< -o $@
 
 $(BUILD_DIR)/%.o: $(SRC_DIR)/%.c
+	$(CC) $(CFLAGS) -c $< -o $@
+
+$(BUILD_DIR)/%.o: $(GAME_DIR)/%.c
 	$(CC) $(CFLAGS) -c $< -o $@
 
 $(LIBFT):
