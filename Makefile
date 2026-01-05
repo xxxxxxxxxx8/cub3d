@@ -12,7 +12,6 @@
 
 NAME        := cub3d
 
-# Directories
 SRC_DIR     := src
 ARENA_DIR   := src/arena
 GRAPHICS_DIR:= src/graphics
@@ -21,7 +20,6 @@ BUILD_DIR   := build
 LIBFT_DIR   := libft
 MLX_DIR     := /usr/include/minilibx-linux/
 
-# Source files
 SRCS := \
 $(ARENA_DIR)/arena_init.c \
 $(ARENA_DIR)/arena_mem.c \
@@ -51,9 +49,10 @@ $(SRC_DIR)/hit.c \
 $(SRC_DIR)/hit_utils.c \
 $(SRC_DIR)/settings.c \
 $(SRC_DIR)/draw.c \
+$(SRC_DIR)/draw_utils.c \
 $(SRC_DIR)/utils.c
 
-# Headers
+
 INCS := \
 -I$(SRC_DIR) \
 -I$(ARENA_DIR) \
@@ -62,15 +61,12 @@ INCS := \
 -I$(LIBFT_DIR) \
 -I$(MLX_DIR)
 
-# Libs
 LIBFT      := $(LIBFT_DIR)/libft.a
 MLX        := $(MLX_DIR)/libmlx.a
 
-# Object files go to build/
 OBJS := $(SRCS:.c=.o)
 OBJ_FILES := $(addprefix $(BUILD_DIR)/, $(notdir $(OBJS)))
 
-# Compiler/flags
 CC      := cc
 CFLAGS  := -g -Wall -Werror -Wextra $(INCS)
 LDFLAGS := -L$(LIBFT_DIR) -lft -L$(MLX_DIR) -lmlx -lXext -lX11 -lm

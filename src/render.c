@@ -10,53 +10,53 @@
 /*                                                                            */
 /* ************************************************************************** */
 
-#include "render.h"
+#include "draw.h"
 #include "player.h"
 #include "ray.h"
-#include "utils.h"
+#include "render.h"
 #include "settings.h"
-#include "draw.h"
+#include "utils.h"
 
-static void render_floor_ceiling(t_game *game)
+static void	render_floor_ceiling(t_game *game)
 {
-	int mid;
-	int x;
-	int ceil_y[2];
-	int floor_y[2];
+	int	mid;
+	int	x;
+	int	ceil_y[2];
+	int	floor_y[2];
 
 	mid = game->sett.win_h / 2;
 	ceil_y[0] = 0;
 	ceil_y[1] = mid;
 	floor_y[0] = mid;
 	floor_y[1] = game->sett.win_h;
-
-	 x = 0;
-	 while(x < game->sett.win_w)
+	x = 0;
+	while (x < game->sett.win_w)
 	{
-		image_draw_vline(game->frame , x , ceil_y,game->ceiling_color);
-		image_draw_vline(game->frame , x , floor_y,game->floor_color);
+		image_draw_vline(game->frame, x, ceil_y, game->ceiling_color);
+		image_draw_vline(game->frame, x, floor_y, game->floor_color);
 		x++;
-	} 
+	}
 }
 
-static void render_walls(t_game *game)
+static void	render_walls(t_game *game)
 {
-	int i ;
-	double proj;
+	int				i;
+	double			proj;
+	t_ray			*ray;
+	t_wall_bounds	bounds;
+	t_strip_draw	strip;
 
 	proj = (game->sett.win_w / 2.0) / tan(game->sett.fov_angle / 2.0);
 	i = 0;
-	while(i < game->sett.num_rays)
+	while (i < game->sett.num_rays)
 	{
-		t_ray *ray = &game->rays[i];
-		double dist = ray->distance * ray->fish_fix;
-		int top;
-		int bottom;
-		double wall_h;
-		int x;
-		get_wall_bounds(game, dist,proj,&top,&bottom,&wall_h);
-		x = i * game->sett.strip_width;
-		draw_wall_strip_textured(game,ray,x,top,bottom,wall_h);
+		ray = &game->rays[i];
+		bounds = get_wall_bounds(game, ray->distance * ray->fish_fix, proj);
+		strip.x = i * game->sett.strip_width;
+		strip.top = bounds.top;
+		strip.bottom = bounds.bottom;
+		strip.wall_h = bounds.wall_h;
+		draw_wall_strip_textured(game, ray, strip);
 		i++;
 	}
 }
