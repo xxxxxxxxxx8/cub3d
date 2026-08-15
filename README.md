@@ -2,7 +2,7 @@
   <img src="screan.png" alt="Cub3D - Raycasting Engine Screenshot" width="100%">
 </p>
 
-
+ 
 <h1 align="center">⚡ Cub3D — A Raycasting Engine in C</h1>
 
 <p align="center">
