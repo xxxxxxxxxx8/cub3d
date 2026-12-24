@@ -82,4 +82,4 @@ python3 -m http.server --directory site
 
 ## Credits
 
-A project for two at [1337](https://1337.ma), the 42 school in Morocco. [ybouryal](https://github.com/0-x-joseph) wrote the engine, the raycasting and the rendering. [0xC1ph3rX](https://github.com/xxxxxxxxxx8) did the parser, the textures, the maps and the final polish.
+A project for two at [1337](https://1337.ma), the 42 school in Morocco. [ybouryal](https://github.com/0-x-joseph) wrote the engine, the raycasting and the rendering. I did the parser, the textures, the maps and the final polish.
