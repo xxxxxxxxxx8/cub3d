@@ -18,7 +18,7 @@ GRAPHICS_DIR:= src/graphics
 PARSER_DIR  := src/parser
 BUILD_DIR   := build
 LIBFT_DIR   := libft
-MLX_DIR     := /usr/include/minilibx-linux/
+MLX_DIR     := minilibx-linux
 
 SRCS := \
 $(ARENA_DIR)/arena_init.c \
@@ -59,7 +59,7 @@ INCS := \
 -I$(PARSER_DIR) \
 -I$(ARENA_DIR) \
 -I$(LIBFT_DIR) \
--I$(MLX_DIR)
+-I.
 
 LIBFT      := $(LIBFT_DIR)/libft.a
 MLX        := $(MLX_DIR)/libmlx.a
@@ -68,15 +68,21 @@ OBJS := $(SRCS:.c=.o)
 OBJ_FILES := $(addprefix $(BUILD_DIR)/, $(notdir $(OBJS)))
 
 CC      := cc
-CFLAGS  := -g -Wall -Werror -Wextra $(INCS)
+CFLAGS  := -std=gnu17 -g -Wall -Werror -Wextra $(INCS)
 LDFLAGS := -L$(LIBFT_DIR) -lft -L$(MLX_DIR) -lmlx -lXext -lX11 -lm
 
 .PHONY: all clean fclean re libft mlx
 
 all: $(NAME)
 
+$(OBJ_FILES): | $(MLX)
+
 $(NAME): $(BUILD_DIR) $(LIBFT) $(OBJ_FILES)
 	$(CC) $(OBJ_FILES) $(LDFLAGS) -o $(NAME)
+
+$(MLX):
+	[ -d $(MLX_DIR) ] || git clone --depth 1 https://github.com/42paris/minilibx-linux.git $(MLX_DIR)
+	$(MAKE) -C $(MLX_DIR) || [ -f $(MLX) ]
 
 $(BUILD_DIR):
 	mkdir -p $(BUILD_DIR)
