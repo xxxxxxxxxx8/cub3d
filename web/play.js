@@ -97,7 +97,8 @@ for (const button of document.querySelectorAll('[data-key]')) {
   button.addEventListener('contextmenu', event => event.preventDefault());
 }
 
-for (const name of files.filter(name => name.startsWith('maps/'))) {
+// index.html has names for the maps it knows. Every other map is listed under its file name.
+for (const name of files.filter(name => name.startsWith('maps/') && !picker.querySelector(`[value="${name}"]`))) {
   picker.add(new Option(name.slice(5).replace(/\.\w+$/, ''), name));
 }
 picker.value = start;
