@@ -1,0 +1,49 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>cub3d, a 3D maze written in C</title>
+  <meta name="description" content="Walk through a maze drawn by a raycaster written in C, right in your browser.">
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 8 8'><path fill='%2312142e' d='M0 0h8v4H0z'/><path fill='%232b2f3c' d='M0 4h8v4H0z'/><path fill='%23e9df8f' d='M0 0l3 2v4L0 8zM8 0L5 2v4l3 2z'/></svg>">
+  <link rel="stylesheet" href="style.css">
+  <script type="module">
+    const page = document.documentElement;
+    const readable = rgb => Math.hypot(rgb[0] * 0.55, rgb[1] * 0.77, rgb[2] * 0.33) > 128 ? '#000' : '#fff';
+    document.querySelector('#stage').addEventListener('map', event => {
+      for (const [, letter, colour] of event.detail.matchAll(/^([CF]) (.*)$/gm)) {
+        const place = letter === 'C' ? 'sky' : 'floor';
+        page.style.setProperty(`--${place}`, `rgb(${colour})`);
+        page.style.setProperty(`--on-${place}`, readable(colour.split(',').map(Number)));
+      }
+    });
+  </script>
+  <script type="module" src="play.js"></script>
+</head>
+<body>
+  <header>
+    <div>
+      <h1>cub3d</h1>
+      <p>A 3D maze drawn without a 3D library, one column at a time. It is the same C code as on Linux.</p>
+    </div>
+    <nav>
+      <label>Map <select id="map"></select></label>
+      <a href="https://github.com/xxxxxxxxxx8/cub3d">Read the code</a>
+    </nav>
+  </header>
+  <main id="stage">
+    <canvas width="960" height="540" tabindex="0" aria-label="The maze, seen through your eyes"></canvas>
+    <div id="over" hidden><p></p><button>Play again</button></div>
+  </main>
+  <footer>
+    <p><kbd>W</kbd> <kbd>A</kbd> <kbd>S</kbd> <kbd>D</kbd> to walk, <kbd>←</kbd> <kbd>→</kbd> to look around, <kbd>Esc</kbd> to leave.</p>
+    <div class="pad">
+      <button data-key="ArrowLeft">Look left</button>
+      <button data-key="w">Walk</button>
+      <button data-key="ArrowRight">Look right</button>
+      <button data-key="s">Back up</button>
+    </div>
+    <noscript>The game needs JavaScript and WebAssembly.</noscript>
+  </footer>
+</body>
+</html>
