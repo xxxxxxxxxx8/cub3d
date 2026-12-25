@@ -18,6 +18,7 @@ $zig cc -target wasm32-wasi -O3 -flto -s -w -fno-sanitize=undefined -Wl,-z,stack
 
 cp -r textures maps web/index.html web/style.css web/play.js web/mlx.js web/oxanium* site
 rm site/maps/2.cub site/maps/test.cub
+cp web/preview.png site
 cd site
 printf '{"program": "cub3d", "start": "maps/ring.cub", "files": [%s]}\n' \
 	"$(find textures maps -type f | sort | sed 's/.*/"&"/' | paste -sd,)" > files.json

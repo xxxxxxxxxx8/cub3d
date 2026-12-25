@@ -5,6 +5,17 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>cub3d, a 3D maze written in C</title>
   <meta name="description" content="Walk through a maze drawn by a raycaster written in C, right in your browser.">
+  <meta name="theme-color" content="rgb(18,20,46)">
+  <link rel="canonical" href="https://xxxxxxxxxx8.github.io/cub3d/">
+  <meta property="og:type" content="website">
+  <meta property="og:url" content="https://xxxxxxxxxx8.github.io/cub3d/">
+  <meta property="og:title" content="cub3d, a 3D maze written in C">
+  <meta property="og:description" content="Walk through a maze drawn by a raycaster written in C, right in your browser.">
+  <meta property="og:image" content="https://xxxxxxxxxx8.github.io/cub3d/preview.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="A long corridor at night. On the left dark steel walls, on the right a wall of glowing yellow panels.">
+  <meta name="twitter:card" content="summary_large_image">
   <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 8 8'><path fill='%2312142e' d='M0 0h8v4H0z'/><path fill='%232b2f3c' d='M0 4h8v4H0z'/><path fill='%23e9df8f' d='M0 0l3 2v4L0 8zM8 0L5 2v4l3 2z'/></svg>">
   <link rel="stylesheet" href="style.css">
   <script type="module">
@@ -15,6 +26,7 @@
         const place = letter === 'C' ? 'sky' : 'floor';
         page.style.setProperty(`--${place}`, `rgb(${colour})`);
         page.style.setProperty(`--on-${place}`, readable(colour.split(',').map(Number)));
+        if (letter === 'C') document.querySelector('[name=theme-color]').content = `rgb(${colour})`;
       }
     });
   </script>
@@ -29,6 +41,7 @@
     <nav>
       <label>Map <select id="map"></select></label>
       <a href="https://github.com/xxxxxxxxxx8/cub3d">Read the code</a>
+      <a href="https://github.com/xxxxxxxxxx8">More projects</a>
     </nav>
   </header>
   <main id="stage">
