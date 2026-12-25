@@ -40,7 +40,7 @@ int	get_wall_tex_x(t_game *game, t_texture *tex, t_ray *ray)
 	tex_x = offset * tex->width / game->sett.tile_size;
 	if (ray->v_hit && ray->dir_left)
 		tex_x = tex->width - 1 - tex_x;
-	if (!ray->v_hit && ray->dir_up)
+	if (!ray->v_hit && ray->dir_down)
 		tex_x = tex->width - 1 - tex_x;
 	return (tex_x);
 }
