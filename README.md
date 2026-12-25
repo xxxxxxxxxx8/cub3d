@@ -75,6 +75,7 @@ python3 -m http.server --directory site
 
 ## Good reading
 
+- [Raycasting, explained](https://radians-and-pi-visualized-for-cub3.vercel.app/), my own guide, with drawings you can play with
 - [Lode's raycasting tutorial](https://lodev.org/cgtutor/raycasting.html), the usual starting point
 - [Permadi's tutorial](https://permadi.com/1996/05/ray-casting-tutorial-table-of-contents/), slower, with drawings
 - [Game Engine Black Book: Wolfenstein 3D](https://fabiensanglard.net/gebbwolf3d/), how the original worked
